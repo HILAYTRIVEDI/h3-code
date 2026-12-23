@@ -15,6 +15,7 @@ import {
 import { useAtomValue } from "@effect/atom-react";
 import { T3_TOOLS_TITLE, alwaysAllowedCount } from "@t3tools/client-runtime/state/shared-settings";
 import { FoldedSettingsSection } from "./FoldedSettingsSection";
+import { PluginSettings } from "./PluginSettings";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { writeAgentMcpServerOff } from "@t3tools/client-runtime/state/server";
 import { isAgentMcpServerOff } from "@t3tools/shared/agentTools";
@@ -322,6 +323,15 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
           switchLockedReason={agentServersLockedReason}
           editDisabledReason={editDisabledReason}
           onImport={servers.importServer}
+        />
+      ) : null}
+      {canManage && settings ? (
+        <PluginSettings
+          environmentId={environmentId}
+          settings={settings}
+          projectIds={projects.map((project) => project.id)}
+          projectScoped={projectScoped}
+          canWrite={canWriteSettings}
         />
       ) : null}
       {rememberedApprovals.length > 0 ? (

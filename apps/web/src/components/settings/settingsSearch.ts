@@ -1337,6 +1337,14 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/scheduled-tasks",
   },
   {
+    id: "add-ons",
+    title: msg("Add-ons"),
+    to: "/settings/tools",
+    scope: "environment",
+    providerSettingsOnly: true,
+    searchTerms: [msg("plugins skills add-ons ponytail caveman superpowers on off per project")],
+  },
+  {
     id: "mcp-servers",
     title: msg("MCP servers"),
     to: "/settings/tools",

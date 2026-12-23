@@ -1,4 +1,5 @@
 import type {
+  ClaudePluginSwitches,
   EnvironmentId,
   OrchestrationV2AppThread,
   ProjectId,
@@ -43,6 +44,8 @@ export interface McpProviderSessionTools {
   readonly disabledSkills: ReadonlyArray<string>;
   /** Servers of the agent's own config the session skips, sorted; absent means none. */
   readonly disabledAgentMcpServers?: ReadonlyArray<string>;
+  /** The project's Claude plugin switches, per account; absent means none. */
+  readonly claudePlugins?: ClaudePluginSwitches;
   /**
    * Changes whenever `servers` or `disabledSkills` do, without exposing a
    * secret. Adapters compare it to decide when a live process is stale.

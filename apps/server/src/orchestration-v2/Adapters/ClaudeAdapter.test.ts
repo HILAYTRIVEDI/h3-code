@@ -1095,6 +1095,53 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
     assert.notEqual(clearedKey, initialKey);
   });
 
+  it("switches plugins for the session's own account only", () => {
+    const base = makeMcpSession(ThreadId.make("thread-claude-plugins"));
+    const overridesFor = (claudePlugins: Record<string, Record<string, boolean>>) =>
+      ClaudeAdapter.claudeMcpQueryOverrides({
+        mcpSession: {
+          ...base,
+          tools: { servers: [], disabledSkills: [], claudePlugins, fingerprint: "p" },
+        },
+        readOnlySandbox: false,
+        baseDir: "/h3",
+      });
+    const own = overridesFor({
+      [base.providerInstanceId]: {
+        "design@market": false,
+        "ponytail@h3-code": true,
+        "caveman@h3-code": false,
+        "unlisted@h3-code": true,
+      },
+    });
+    assert.deepEqual<unknown>(own.sdkSettings, { enabledPlugins: { "design@market": false } });
+    assert.deepEqual(own.pluginDirectories, [
+      "/h3/add-ons/ponytail-4b36f09c2754e7663f93afe1ee8b79b684e59356",
+    ]);
+    const other = overridesFor({
+      "another-account": { "design@market": false, "ponytail@h3-code": true },
+    });
+    assert.isUndefined(other.sdkSettings);
+    assert.isUndefined(other.pluginDirectories);
+
+    const policy = ClaudeAdapter.claudeRuntimeQueryPolicyForRuntimePolicy(
+      CLAUDE_TEST_RUNTIME_POLICY,
+    );
+    assert.notEqual(
+      ClaudeAdapter.claudeEffectiveQueryPolicyKey(policy, own),
+      ClaudeAdapter.claudeEffectiveQueryPolicyKey(policy, other),
+    );
+    const options = ClaudeAdapter.makeClaudeQueryOptions({
+      modelSelection: CLAUDE_TEST_MODEL_SELECTION,
+      nativeThreadId: "native-thread-claude-plugins",
+      resume: false,
+      cwd: "/workspace",
+      pluginDirectories: own.pluginDirectories ?? [],
+      environment: {},
+    });
+    assert.deepEqual(options.plugins, [{ type: "local", path: own.pluginDirectories![0]! }]);
+  });
+
   it("redacts MCP credentials and --settings values in logged query options", () => {
     const overrides = ClaudeAdapter.claudeMcpQueryOverrides({
       mcpSession: makeMcpSession(ThreadId.make("thread-claude-mcp")),

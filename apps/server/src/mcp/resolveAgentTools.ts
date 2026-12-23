@@ -2,6 +2,7 @@ import {
   type AgentToolsList,
   type AgentToolsMcpServer,
   type AgentToolsSkill,
+  type ClaudePluginSwitches,
   mcpServerTransportSummary,
   type ProjectId,
   type ProviderInstanceId,
@@ -41,24 +42,40 @@ export function resolveAgentTools(
   const agentServersOff = settings.disabledAgentMcpServers.filter(
     (name) => !isT3McpServer(settings, name),
   );
-  return agentTools(servers, effective.disabledSkills, agentServersOff);
+  return agentTools(
+    servers,
+    effective.disabledSkills,
+    agentServersOff,
+    projectId === null ? undefined : settings.projectSettingsOverrides[projectId]?.claudePlugins,
+  );
 }
 
 export function agentTools(
   servers: ReadonlyArray<ResolvedMcpServer>,
   skills: ReadonlyArray<string>,
   agentServersOff: ReadonlyArray<string> = [],
+  claudePlugins: ClaudePluginSwitches = {},
 ): McpProviderSessionTools {
   const disabledSkills = [...new Set(skills)].toSorted();
   const disabledAgentMcpServers = [...new Set(agentServersOff)].toSorted();
+  const hasPlugins = Object.keys(claudePlugins).length > 0;
   const fingerprint =
-    servers.length === 0 && disabledSkills.length === 0 && disabledAgentMcpServers.length === 0
+    servers.length === 0 &&
+    disabledSkills.length === 0 &&
+    disabledAgentMcpServers.length === 0 &&
+    !hasPlugins
       ? ""
-      : JSON.stringify({ servers, disabledSkills, disabledAgentMcpServers });
+      : JSON.stringify({
+          servers,
+          disabledSkills,
+          disabledAgentMcpServers,
+          ...(hasPlugins ? { claudePlugins } : {}),
+        });
   return {
     servers,
     disabledSkills,
     ...(disabledAgentMcpServers.length === 0 ? {} : { disabledAgentMcpServers }),
+    ...(hasPlugins ? { claudePlugins } : {}),
     fingerprint,
   };
 }

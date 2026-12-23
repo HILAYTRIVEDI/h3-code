@@ -105,4 +105,19 @@ describe("resolveAgentTools", () => {
       "figma",
     ]);
   });
+
+  it("carries a project's plugin switches, and only that project's", () => {
+    const claudePlugins = { [claude]: { "ponytail@h3-code": true } };
+    const switched = {
+      ...settings,
+      projectSettingsOverrides: {
+        ...settings.projectSettingsOverrides,
+        [projectId]: { ...settings.projectSettingsOverrides[projectId], claudePlugins },
+      },
+    };
+    const tools = resolveAgentTools(switched, projectId);
+    expect(tools.claudePlugins).toEqual(claudePlugins);
+    expect(tools.fingerprint).not.toBe(resolveAgentTools(settings, projectId).fingerprint);
+    expect(resolveAgentTools(switched, null).claudePlugins).toBeUndefined();
+  });
 });

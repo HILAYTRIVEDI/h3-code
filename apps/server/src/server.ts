@@ -121,6 +121,7 @@ import * as PeerThreadRelay from "./peer/PeerThreadRelay.ts";
 import * as McpSessionRegistry from "./mcp/McpSessionRegistry.ts";
 import * as McpClientOAuth from "./mcp/McpClientOAuth.ts";
 import * as McpGateway from "./mcp/McpGateway.ts";
+import * as AddOns from "./addOns/AddOns.ts";
 import * as AgentMcpServers from "./mcp/AgentMcpServers.ts";
 import * as McpServerIcons from "./mcp/McpServerIcons.ts";
 import * as McpSignInNotices from "./mcp/McpSignInNotices.ts";
@@ -1477,7 +1478,12 @@ export const layerApplication = Layer.unwrap(
           Layer.provideMerge(McpClientOAuth.layer.pipe(Layer.provide(ServerSecretStore.layer))),
         ),
       ),
-      Layer.provideMerge(AgentMcpServers.layer.pipe(Layer.provide(layerServerSettings))),
+      Layer.provideMerge(
+        Layer.merge(
+          AgentMcpServers.layer,
+          AddOns.layer.pipe(Layer.provide(ProcessRunner.layer)),
+        ).pipe(Layer.provide(layerServerSettings)),
+      ),
       Layer.provideMerge(McpServerIcons.layer),
       Layer.provideMerge(McpSessionRegistry.layer.pipe(Layer.provide(layerServerEnvironment))),
       Layer.provide(layerActivation),

@@ -15,7 +15,7 @@ export interface UsageSessionRow {
   readonly unpriced: boolean;
 }
 
-export function sessionTokens({ totals }: Pick<UsageSessionTotals, "totals">): number {
+function sessionTokens({ totals }: Pick<UsageSessionTotals, "totals">): number {
   return (
     totals.uncachedInputTokens +
     totals.cachedInputTokens +

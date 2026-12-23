@@ -572,7 +572,12 @@ export const layerWithOptions = (
             missing: expanded.missing,
           });
         }
-        return agentTools(expanded.servers, tools.disabledSkills, tools.disabledAgentMcpServers);
+        return agentTools(
+          expanded.servers,
+          tools.disabledSkills,
+          tools.disabledAgentMcpServers,
+          tools.claudePlugins,
+        );
       });
       const eventSink = yield* EventSink.EventSinkV2;
       const commandOutput = yield* CommandOutputHub.CommandOutputHub;
@@ -695,7 +700,12 @@ export const layerWithOptions = (
                   device: false,
                   mcpProject: undefined,
                   mcpGatewayEnabled: settingsRead?.mcpGatewayEnabled ?? false,
-                  tools: agentTools([], [...lastKnown, ...threadOff], serversOff),
+                  tools: agentTools(
+                    [],
+                    [...lastKnown, ...threadOff],
+                    serversOff,
+                    lastTools?.claudePlugins,
+                  ),
                 };
               }),
             ),

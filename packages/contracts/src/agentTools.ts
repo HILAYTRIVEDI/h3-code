@@ -298,3 +298,76 @@ export function isSuggestedMcpServerName(name: string, candidate: string): boole
   const suffix = Number(/-(\d+)$/.exec(candidate)?.[1]);
   return candidate === base || (suffix >= 2 && candidate === numberedMcpServerName(base, suffix));
 }
+
+// ── Plugins ──────────────────────────────────────────────────────────
+
+/**
+ * A project's switches for Claude plugins, per account and by plugin key. `true` loads a plugin and
+ * `false` leaves it out; an absent key follows the account's own settings, and an add-on stays off.
+ * They travel with each session, so no account's files change.
+ */
+export const ClaudePluginSwitches = Schema.Record(
+  ProviderInstanceId,
+  Schema.Record(TrimmedNonEmptyString, Schema.Boolean),
+);
+export type ClaudePluginSwitches = typeof ClaudePluginSwitches.Type;
+
+/** Plugin keys of add-ons H3 Code keeps itself, as `<id>@h3-code`. */
+const ADD_ON_KEY_SUFFIX = "@h3-code";
+export const addOnPluginKey = (id: string) => `${id}${ADD_ON_KEY_SUFFIX}`;
+export const addOnIdOfPluginKey = (key: string) =>
+  key.endsWith(ADD_ON_KEY_SUFFIX) ? key.slice(0, -ADD_ON_KEY_SUFFIX.length) : null;
+
+export const ClaudeAccountPlugin = Schema.Struct({
+  instanceId: ProviderInstanceId,
+  /** The key Claude's own `enabledPlugins` setting uses. */
+  key: TrimmedNonEmptyString,
+  name: TrimmedNonEmptyString,
+  description: Schema.optional(Schema.String),
+  version: Schema.optional(Schema.String),
+  /** On in the account's own settings. */
+  enabled: Schema.Boolean,
+  /** It runs commands of its own during a session. */
+  runsHooks: Schema.Boolean,
+});
+export type ClaudeAccountPlugin = typeof ClaudeAccountPlugin.Type;
+
+/** A skill in a Claude account's own folders. Claude's provider status lists skills per workspace only. */
+export const ClaudeAccountSkill = Schema.Struct({
+  instanceId: ProviderInstanceId,
+  name: TrimmedNonEmptyString,
+  description: Schema.optional(Schema.String),
+});
+export type ClaudeAccountSkill = typeof ClaudeAccountSkill.Type;
+
+export const AddOnId = Schema.Literals(["ponytail", "caveman", "superpowers"]);
+export type AddOnId = typeof AddOnId.Type;
+
+export const AddOn = Schema.Struct({
+  id: AddOnId,
+  url: Schema.String,
+  version: Schema.String,
+  /** The exact commit H3 Code downloads; nothing newer is ever fetched on its own. */
+  commit: Schema.String,
+  downloaded: Schema.Boolean,
+});
+export type AddOn = typeof AddOn.Type;
+
+export const PluginsList = Schema.Struct({
+  plugins: ForwardCompatibleArray(ClaudeAccountPlugin),
+  skills: ForwardCompatibleArray(ClaudeAccountSkill),
+  addOns: ForwardCompatibleArray(AddOn),
+});
+export type PluginsList = typeof PluginsList.Type;
+
+export const AddOnDownloadInput = Schema.Struct({ id: AddOnId });
+export type AddOnDownloadInput = typeof AddOnDownloadInput.Type;
+
+export class AddOnDownloadError extends Schema.TaggedError<AddOnDownloadError>()(
+  "AddOnDownloadError",
+  { id: AddOnId, detail: Schema.String },
+) {
+  override get message(): string {
+    return `Could not download ${this.id}: ${this.detail}`;
+  }
+}

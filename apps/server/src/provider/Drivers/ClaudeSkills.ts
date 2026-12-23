@@ -279,7 +279,7 @@ function parseSkillOverride(value: typeof SkillOverrideValue.Type): SkillOverrid
   }
 }
 
-const readSkillSettings = Effect.fn("readSkillSettings")(function* (
+export const readSkillSettings = Effect.fn("readSkillSettings")(function* (
   configDirPath: string,
   cwd: string | undefined,
   environment: NodeJS.ProcessEnv,
@@ -376,14 +376,15 @@ const readSkillSettings = Effect.fn("readSkillSettings")(function* (
   };
 });
 
-const InstalledPlugins = Schema.fromJsonString(
+export const InstalledPlugins = Schema.fromJsonString(
   Schema.Struct({ plugins: Schema.Record(Schema.String, Schema.Array(Schema.Unknown)) }),
 );
-const decodeInstalledPlugin = Schema.decodeUnknownOption(
+export const decodeInstalledPlugin = Schema.decodeUnknownOption(
   Schema.Struct({
     scope: Schema.Literals(["user", "project", "local", "managed"]),
     installPath: Schema.NonEmptyString,
     projectPath: Schema.optional(Schema.NonEmptyString),
+    version: Schema.optional(Schema.String),
   }),
 );
 const PluginManifest = Schema.fromJsonString(
@@ -391,6 +392,9 @@ const PluginManifest = Schema.fromJsonString(
     name: Schema.optional(Schema.NonEmptyString),
     skills: Schema.optional(Schema.Union([Schema.String, Schema.Array(Schema.String)])),
     defaultEnabled: Schema.optional(Schema.Unknown),
+    description: Schema.optional(Schema.Unknown),
+    version: Schema.optional(Schema.Unknown),
+    hooks: Schema.optional(Schema.Unknown),
   }),
 );
 const KnownMarketplaces = Schema.fromJsonString(Schema.Record(Schema.String, Schema.Unknown));
@@ -411,10 +415,10 @@ const MarketplaceEntry = Schema.Struct({
 type MarketplaceEntry = typeof MarketplaceEntry.Type;
 const decodeMarketplaceEntry = Schema.decodeUnknownOption(MarketplaceEntry);
 
-const SyncedPlugins = Schema.fromJsonString(
+export const SyncedPlugins = Schema.fromJsonString(
   Schema.Struct({ plugins: Schema.Array(Schema.Unknown) }),
 );
-const decodeSyncedPlugin = Schema.decodeUnknownOption(
+export const decodeSyncedPlugin = Schema.decodeUnknownOption(
   Schema.Struct({
     pluginId: Schema.String,
     name: Schema.String,
@@ -429,7 +433,7 @@ function pluginNameKey(name: string): string {
 }
 
 /** Claude's folder for a synced row: reserved characters become `_`, trailing dots and spaces go. */
-function syncedPluginDirectoryName(name: string): string {
+export function syncedPluginDirectoryName(name: string): string {
   const replaced = name.replace(/[<>:"|?*\\/]/g, "_");
   let end = replaced.length;
   while (end > 0 && (replaced[end - 1] === "." || replaced[end - 1] === " ")) end--;
@@ -441,7 +445,7 @@ function isInsideDirectory(path: Path.Path, directory: string, candidate: string
   return relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 }
 
-const readPluginManifest = Effect.fn("readPluginManifest")(function* (pluginPath: string) {
+export const readPluginManifest = Effect.fn("readPluginManifest")(function* (pluginPath: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   return yield* fileSystem
@@ -522,7 +526,7 @@ const pluginSkillRoots = Effect.fn("pluginSkillRoots")(function* (
 });
 
 /** The `<org>_<account>` folder Claude syncs the signed-in account's claude.ai plugins into. */
-const resolveSyncedPluginBucket = Effect.fn("resolveSyncedPluginBucket")(function* (
+export const resolveSyncedPluginBucket = Effect.fn("resolveSyncedPluginBucket")(function* (
   config: Pick<ClaudeSettings, "homePath">,
   configDirPath: string,
   environment: NodeJS.ProcessEnv,
@@ -873,7 +877,7 @@ const discoverSyncedSkillRoot = Effect.fn("discoverSyncedSkillRoot")(function* (
   ];
 });
 
-const resolveClaudeConfigDirPath = Effect.fn("resolveClaudeConfigDirPath")(function* (
+export const resolveClaudeConfigDirPath = Effect.fn("resolveClaudeConfigDirPath")(function* (
   config: Pick<ClaudeSettings, "homePath">,
   environment: NodeJS.ProcessEnv,
   cwd?: string,

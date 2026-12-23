@@ -75,6 +75,7 @@ import {
 } from "./speech.ts";
 import {
   DisabledSkills,
+  ClaudePluginSwitches,
   DisabledSkillsProjectOverride,
   McpServerConfig,
   McpServerName,
@@ -1372,7 +1373,8 @@ export const ProjectSettingsOverrides = Schema.Struct({
   // Sparse: merged per name over the environment's value, not a replacement.
   mcpServers: ForwardCompatibleOptional(McpServerProjectOverrides),
   disabledSkills: ForwardCompatibleOptional(DisabledSkillsProjectOverride),
-} satisfies Record<ProjectScopedServerSettingKey | "providerInstances", unknown>);
+  claudePlugins: ForwardCompatibleOptional(ClaudePluginSwitches),
+} satisfies Record<ProjectScopedServerSettingKey | "providerInstances" | "claudePlugins", unknown>);
 export type ProjectSettingsOverrides = typeof ProjectSettingsOverrides.Type;
 
 // Whole-entry writers must round-trip unknown keys; keep the type closed to catch misspellings.

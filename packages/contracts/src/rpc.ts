@@ -11,6 +11,9 @@ import {
   AgentToolsList,
   AgentToolsListError,
   AgentToolsListInput,
+  AddOnDownloadError,
+  AddOnDownloadInput,
+  PluginsList,
 } from "./agentTools.ts";
 import {
   McpAppCallToolInput,
@@ -653,6 +656,8 @@ export const WS_METHODS = {
   serverRefreshProviders: "server.refreshProviders",
   toolsList: "tools.list",
   toolsAgentMcpServers: "tools.agentMcpServers",
+  toolsPlugins: "tools.plugins",
+  toolsDownloadAddOn: "tools.downloadAddOn",
   serverGetProviderRuntimeModeLimits: "server.getProviderRuntimeModeLimits",
   serverUpdateProvider: "server.updateProvider",
   serverUpdateServer: "server.updateServer",
@@ -1040,6 +1045,18 @@ const WsToolsAgentMcpServersRpc = Rpc.make(WS_METHODS.toolsAgentMcpServers, {
   payload: Schema.Struct({}),
   success: AgentMcpServers,
   error: EnvironmentAuthorizationError,
+});
+
+/** Plugins of each Claude account, and the add-ons H3 Code can load for a project. */
+const WsToolsPluginsRpc = Rpc.make(WS_METHODS.toolsPlugins, {
+  payload: Schema.Struct({}),
+  success: PluginsList,
+  error: EnvironmentAuthorizationError,
+});
+const WsToolsDownloadAddOnRpc = Rpc.make(WS_METHODS.toolsDownloadAddOn, {
+  payload: AddOnDownloadInput,
+  success: PluginsList,
+  error: Schema.Union([AddOnDownloadError, EnvironmentAuthorizationError]),
 });
 
 const WsServerRunStorageCleanupRpc = Rpc.make(WS_METHODS.serverRunStorageCleanup, {
@@ -2817,6 +2834,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerRefreshProvidersRpc,
   WsToolsListRpc,
   WsToolsAgentMcpServersRpc,
+  WsToolsPluginsRpc,
+  WsToolsDownloadAddOnRpc,
   WsServerUpdateProviderRpc,
   WsProviderConsumeResetCreditRpc,
   WsProviderAuthStartRpc,

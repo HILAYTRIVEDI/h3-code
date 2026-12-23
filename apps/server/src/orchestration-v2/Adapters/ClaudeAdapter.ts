@@ -169,6 +169,7 @@ import {
   type ThreadId,
   resolveIdleCompaction,
   isDelegatedAppThread,
+  addOnIdOfPluginKey,
 } from "@t3tools/contracts";
 
 import { FILE_HEADERS_ONLY, formatPatch, structuredPatch } from "diff";
@@ -228,6 +229,7 @@ import {
   readClaudeLaunchArgSettings,
   readClaudeSettingsEnv,
 } from "../../provider/Drivers/ClaudeSkills.ts";
+import { ADD_ON_ENVIRONMENT, addOnDirectory } from "../../addOns/catalogue.ts";
 import {
   compileClaudeModelSelection,
   type CompiledClaudeModelSelection,
@@ -2906,6 +2908,7 @@ export function makeClaudeQueryOptions(input: {
   readonly settings?: ClaudeSettings;
   readonly promptSuggestions?: boolean;
   readonly sdkSettings?: string | ClaudeSdkSettings;
+  readonly pluginDirectories?: ReadonlyArray<string>;
   readonly environment?: NodeJS.ProcessEnv;
   readonly mcpServers?: ClaudeQueryOptions["mcpServers"];
   readonly agentFeedback?: AgentFeedbackMode;
@@ -2962,8 +2965,12 @@ export function makeClaudeQueryOptions(input: {
   if (requestThinkingSummaries && extraArgs["thinking-display"] === undefined) {
     extraArgs["thinking-display"] = "summarized";
   }
-  const pluginDirectories =
-    input.settings === undefined ? [] : claudeLaunchArgPluginDirectories(input.settings.launchArgs);
+  const pluginDirectories = [
+    ...(input.settings === undefined
+      ? []
+      : claudeLaunchArgPluginDirectories(input.settings.launchArgs)),
+    ...(input.pluginDirectories ?? []),
+  ];
   // A bare --plugin-dir still reaches Claude, which reports the missing path.
   if (launchArgPluginDir === null) extraArgs["plugin-dir"] = null;
   const threadIdentity: ClaudeAgentSdkThreadIdentity = input.resume
@@ -3222,10 +3229,13 @@ export function claudeMcpQueryOverrides(input: {
   readonly mcpSession: McpProviderSession.McpProviderSessionConfig | undefined;
   readonly readOnlySandbox: boolean;
   readonly allowedTools?: ReadonlyArray<string>;
+  /** H3 Code's home, which holds its add-ons. */
+  readonly baseDir?: string;
 }): {
   readonly allowedTools?: ReadonlyArray<string>;
   readonly mcpServers?: ClaudeQueryOptions["mcpServers"];
   readonly sdkSettings?: ClaudeSdkSettings;
+  readonly pluginDirectories?: ReadonlyArray<string>;
 } {
   const session = input.mcpSession;
   if (session === undefined) {
@@ -3235,6 +3245,14 @@ export function claudeMcpQueryOverrides(input: {
   const mcpAllowedTools = input.readOnlySandbox
     ? CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS
     : [CLAUDE_T3_MCP_TOOL_WILDCARD];
+  const switches = Object.entries(tools.claudePlugins?.[session.providerInstanceId] ?? {});
+  const plugins = Object.fromEntries(switches.filter(([key]) => addOnIdOfPluginKey(key) === null));
+  const addOnDirectories = switches.flatMap(([key, on]) => {
+    const id = addOnIdOfPluginKey(key);
+    const directory =
+      on && id !== null && input.baseDir !== undefined ? addOnDirectory(input.baseDir, id) : null;
+    return directory === null ? [] : [directory];
+  });
   // The user's servers are not pre-approved: full access already skips the
   // prompt, so an allow rule would only bypass the modes that ask to approve.
   return {
@@ -3250,15 +3268,21 @@ export function claudeMcpQueryOverrides(input: {
         timeout: CLAUDE_T3_MCP_TOOL_TIMEOUT_MS,
       },
     },
-    ...claudeToolSwitchSettings(tools),
+    ...claudeToolSwitchSettings(tools, plugins),
+    ...(addOnDirectories.length === 0 ? {} : { pluginDirectories: addOnDirectories }),
   };
 }
 
-function claudeToolSwitchSettings(tools: McpProviderSession.McpProviderSessionTools) {
+function claudeToolSwitchSettings(
+  tools: McpProviderSession.McpProviderSessionTools,
+  enabledPlugins: Readonly<Record<string, boolean>>,
+) {
+  const switchesPlugins = Object.keys(enabledPlugins).length > 0;
   const serversOff = tools.disabledAgentMcpServers ?? [];
-  if (tools.disabledSkills.length === 0 && serversOff.length === 0) return {};
+  if (tools.disabledSkills.length === 0 && serversOff.length === 0 && !switchesPlugins) return {};
   return {
     sdkSettings: {
+      ...(switchesPlugins ? { enabledPlugins } : {}),
       // The flag-settings layer outranks the user's and project's
       // settings files, so an "off" here hides the skill from both the
       // model and the slash menu whatever those files say.
@@ -4362,6 +4386,9 @@ function withThreadSkillSettings(
     ...launch,
     ...thread,
     skillOverrides: { ...launch.skillOverrides, ...thread.skillOverrides },
+    ...(launch.enabledPlugins === undefined || thread.enabledPlugins === undefined
+      ? {}
+      : { enabledPlugins: { ...launch.enabledPlugins, ...thread.enabledPlugins } }),
     ...(launch.deniedMcpServers === undefined && thread.deniedMcpServers === undefined
       ? {}
       : {
@@ -4499,6 +4526,7 @@ export function claudeEffectiveQueryPolicyKey(
     readonly allowedTools?: ReadonlyArray<string>;
     readonly mcpServers?: ClaudeQueryOptions["mcpServers"];
     readonly sdkSettings?: ClaudeSdkSettings;
+    readonly pluginDirectories?: ReadonlyArray<string>;
     /** Identifies the workspace variables: a process keeps the ones it started with. */
     readonly environmentKey?: string;
   },
@@ -4517,6 +4545,7 @@ export function claudeEffectiveQueryPolicyKey(
     mcpServers: mcpOverrides.mcpServers,
     // Skill switches load at process start, so a change reopens the query.
     sdkSettings: mcpOverrides.sdkSettings,
+    pluginDirectories: mcpOverrides.pluginDirectories,
   });
 }
 
@@ -6797,6 +6826,7 @@ export interface ClaudeAdapterOptions {
   readonly modelCatalog?: Effect.Effect<ClaudeModelCatalog>;
   readonly environment: NodeJS.ProcessEnv;
   readonly attachmentsDir: string;
+  readonly baseDir?: string;
   readonly fileSystem: FileSystem.FileSystem;
   readonly path: Path.Path;
   readonly random: SecureRandom.SecureRandom["Service"];
@@ -16123,6 +16153,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             );
           const mcpOverrides = claudeMcpQueryOverrides({
             mcpSession,
+            ...(adapterOptions.baseDir === undefined ? {} : { baseDir: adapterOptions.baseDir }),
             readOnlySandbox:
               sandboxPolicyKindForClaudeRuntimePolicy(turnInput.runtimePolicy) === "readOnly",
             ...(queryPolicy.allowedTools === undefined
@@ -16421,8 +16452,12 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             settings: adapterOptions.settings,
             promptSuggestions,
             ...(sdkSettings === undefined ? {} : { sdkSettings }),
+            ...(mcpOverrides.pluginDirectories === undefined
+              ? {}
+              : { pluginDirectories: mcpOverrides.pluginDirectories }),
             environment: claudeQueryEnvironment(
               {
+                ...(mcpOverrides.pluginDirectories === undefined ? {} : ADD_ON_ENVIRONMENT),
                 ...adapterOptions.environment,
                 ...ProviderAdapter.runtimePolicyEnvironment(turnInput.runtimePolicy),
               },
@@ -19068,6 +19103,7 @@ export const createClaudeAdapter = Effect.fn("ClaudeAdapterDriver.create")(
       settings: { ...config, enabled, binaryPath },
       environment: claudeEnvironment,
       attachmentsDir: serverConfig.attachmentsDir,
+      baseDir: serverConfig.baseDir,
       fileSystem,
       path,
       random,

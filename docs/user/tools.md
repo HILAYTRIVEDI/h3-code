@@ -114,6 +114,16 @@ supported yet.
 exact name. Only Claude, Codex and OpenCode apply it; other agents have no way to hide one skill, so they
 can still use it.
 
+## Plugins and add-ons
+
+**Settings → Tools** lists each Claude account's plugins and skills under its name. Select a project
+to turn a plugin on or off for that project and account. The choice goes to Claude with each session,
+so nothing in the account's own folder changes, and it applies when the next session starts.
+
+**Add-ons** are Ponytail, Caveman and Superpowers. H3 Code downloads one fixed release of each into
+`<h3-home>/add-ons` when you select **Download**, and never updates it on its own. All of them stay
+off until you turn one on for a project and an account.
+
 ## Per project
 
 Ask an agent to add a server for one project only, or to switch one off there. Select the project

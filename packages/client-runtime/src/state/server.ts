@@ -1547,6 +1547,18 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:agent-mcp-servers",
       tag: WS_METHODS.toolsAgentMcpServers,
     }),
+    plugins: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:plugins",
+      tag: WS_METHODS.toolsPlugins,
+    }),
+    downloadAddOn: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:download-add-on",
+      tag: WS_METHODS.toolsDownloadAddOn,
+      concurrency: {
+        mode: "singleFlight",
+        key: ({ environmentId, input }) => `${environmentId}:${input.id}`,
+      },
+    }),
     mcpGatewaySignInStart: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:mcp-gateway-sign-in-start",
       tag: WS_METHODS.mcpGatewaySignInStart,
