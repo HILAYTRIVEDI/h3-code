@@ -4,6 +4,8 @@ import {
   ForwardCompatibleArray,
   NonBlankString,
   NonNegativeInt,
+  ProjectId,
+  ThreadId,
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
 import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
@@ -155,6 +157,8 @@ export const UsageSummaryInput = Schema.Struct({
   /** Reuse a completed scan covering this window when it finished within this many milliseconds. */
   maxStaleMs: Schema.optional(NonNegativeInt),
   modelFilter: Schema.optional(UsageModelFilter),
+  /** Also total the window by session. Costs a full pass over its records, so ask only to show it. */
+  bySession: Schema.optional(Schema.Boolean),
   /** Revision from a previous summary; when matched, the server omits `buckets` and sets `notModified`. */
   ifRevision: Schema.optional(TrimmedNonEmptyString),
 });
@@ -170,6 +174,29 @@ export const UsageAccessRequest = Schema.Struct({
 });
 export type UsageAccessRequest = typeof UsageAccessRequest.Type;
 
+/** One session's share of the window, or every session of an account that no thread here ran. */
+export const UsageSessionTotals = Schema.Struct({
+  provider: UsageProviderKind,
+  /** The accounts whose folder holds the session; several when they share one. */
+  instanceIds: Schema.Array(ProviderInstanceId),
+  thread: Schema.optional(
+    Schema.Struct({
+      id: ThreadId,
+      projectId: ProjectId,
+      title: Schema.String,
+      deleted: Schema.optional(Schema.Literal(true)),
+    }),
+  ),
+  /** The provider's own session ids behind this row. */
+  sessionIds: Schema.Array(Schema.String),
+  sessions: NonNegativeInt,
+  totals: UsageTokenTotals,
+  costUsd: Schema.Number,
+  records: NonNegativeInt,
+  unpricedRecords: NonNegativeInt,
+});
+export type UsageSessionTotals = typeof UsageSessionTotals.Type;
+
 export const UsageSummary = Schema.Struct({
   contractVersion: Schema.Number,
   readAt: Schema.String,
@@ -180,6 +207,8 @@ export const UsageSummary = Schema.Struct({
   sources: ForwardCompatibleArray(UsageSource),
   pricing: UsagePricing,
   scanDurationMs: NonNegativeInt,
+  /** Present when the request set `bySession`. */
+  sessionTotals: Schema.optional(ForwardCompatibleArray(UsageSessionTotals)),
   /** The filter the server applied; absent means unfiltered, including servers that predate filters. */
   modelFilter: Schema.optional(UsageModelFilter),
   /** Absent from servers that read every provider without asking. */

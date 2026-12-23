@@ -94,6 +94,8 @@ import { UsageLimitsSection } from "./UsageLimits";
 import { UsagePriceOverrides } from "./UsagePriceOverrides";
 import { UsageProviderChart } from "./UsageProviderChart";
 import { SpeedPremium, UsageModelDialog } from "./UsageModelDialog";
+import { UsageSessionBreakdown } from "./UsageSessionBreakdown";
+import type { UsageSessionGrouping } from "./usageSessionRows";
 import { UsageShareBar } from "./UsageShareBar";
 import {
   breakdownHourLabel,
@@ -656,7 +658,7 @@ function UsageOverview({
   const gt = useGT();
   const locale = useLocale();
   const m = useMessages();
-  const [breakdown, setBreakdown] = useState<"model" | "time">("model");
+  const [breakdown, setBreakdown] = useState<"model" | "time" | UsageSessionGrouping>("model");
   const shownHourly = shownWindow.resolution === "hour";
   const loading = usageLoading(showingKept, selectedEnvironments, refreshingUsage, hiddenProviders);
   // Copy the primitive; JSX reads of loading.partial would merge all derivations into one compiler cache
@@ -695,6 +697,13 @@ function UsageOverview({
     (peak, model) => Math.max(peak, metric === "tokens" ? model.totalTokens : model.costUsd),
     0,
   );
+  const breakdownOptions = [
+    { value: "model", label: gt`Model` },
+    { value: "session", label: gt`Session` },
+    { value: "project", label: gt`Project` },
+    { value: "account", label: gt`Account` },
+    { value: "time", label: shownHourly ? gt`Hour` : gt`Day` },
+  ] as const;
   const rankedProviders = rankProvidersByMetric(activeProviders, merged.providers, metric);
 
   return (
@@ -929,15 +938,12 @@ function UsageOverview({
             value={[breakdown]}
             onValueChange={(next) => {
               const value = next[0];
-              if (value === "model" || value === "time") setBreakdown(value);
+              if (breakdownOptions.some((option) => option.value === value)) {
+                setBreakdown(value as typeof breakdown);
+              }
             }}
           >
-            {(
-              [
-                { value: "model", label: gt`Model` },
-                { value: "time", label: shownHourly ? gt`Hour` : gt`Day` },
-              ] as const
-            ).map((option) => (
+            {breakdownOptions.map((option) => (
               <Toggle key={option.value} value={option.value}>
                 {option.label}
               </Toggle>
@@ -1029,6 +1035,17 @@ function UsageOverview({
               )}
             </tbody>
           </table>
+        ) : breakdown !== "time" ? (
+          <UsageSessionBreakdown
+            grouping={breakdown}
+            metric={metric}
+            window={shownWindow}
+            environmentIds={selectedEnvironments
+              .filter((environment) => environment.canReadDiagnostics)
+              .map((environment) => environment.environmentId)}
+            hiddenProviders={hiddenProviders}
+            refreshing={refreshingUsage}
+          />
         ) : (
           <div
             className="overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"

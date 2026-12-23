@@ -57,6 +57,7 @@ import {
   UsageAggregator,
   type PreAggregatedFileRollup,
 } from "./usageAggregation.ts";
+import { sessionSource, sessionTotalsOf, usageOwnerKey } from "./usageSessions.ts";
 import {
   createOverrideRateTable,
   isUnlistedModel,
@@ -812,6 +813,12 @@ export const make = Effect.gen(function* () {
     const seen = new Set<string>();
     const seenRoots = new Set<string>();
     const sourceIndexByKey = new Map<string, number>();
+    const owners = new Map<string, Array<ProviderInstanceId>>();
+    const addOwner = (provider: UsageProviderKind, dir: string, instanceId: ProviderInstanceId) => {
+      const key = usageOwnerKey(provider, dir);
+      const held = owners.get(key) ?? [];
+      if (!held.includes(instanceId)) owners.set(key, [...held, instanceId]);
+    };
     const resolvePathWithFallback = (targetPath: string, cachedPath: string | undefined) =>
       fileSystem.realPath(targetPath).pipe(
         Effect.catch(() => {
@@ -828,7 +835,14 @@ export const make = Effect.gen(function* () {
       Effect.gen(function* () {
         const directories = yield* Effect.forEach(
           yield* usageInstances(driver, settings),
-          (instance) => reader.directories(instance, { awaitRefresh }),
+          (instance) =>
+            reader
+              .directories(instance, { awaitRefresh })
+              .pipe(
+                Effect.map((entries) =>
+                  entries.map((entry) => ({ ...entry, instanceId: instance.instanceId })),
+                ),
+              ),
         );
         return {
           provider: reader.provider,
@@ -839,13 +853,13 @@ export const make = Effect.gen(function* () {
     );
     // The retired ACP driver still has transcripts on disk. Honor existing usage grants.
     const grokDirectories = yield* Effect.forEach(
-      Object.values(settings.providerInstances).filter(
-        (instance) =>
+      Object.entries(settings.providerInstances).filter(
+        ([, instance]) =>
           instance.driver === "grok" &&
           instance.usageAccess === "allowed" &&
           usageInstanceEnabled(instance),
       ),
-      (instance) =>
+      ([instanceId, instance]) =>
         Effect.gen(function* () {
           const environment = yield* mergeProviderInstanceEnvironment(
             instance.environment?.filter(({ name }) => name.toUpperCase() === "GROK_HOME"),
@@ -853,6 +867,7 @@ export const make = Effect.gen(function* () {
           );
           const home = yield* HostProcess.HomeDirectory;
           return {
+            instanceId: ProviderInstanceId.make(instanceId),
             dir: path.resolve(
               expandHomePath(environment.GROK_HOME?.trim() || path.join(home, ".grok"), home),
               "sessions",
@@ -863,8 +878,15 @@ export const make = Effect.gen(function* () {
     );
     sources.push({ provider: "grok", format: grokUsageFormat, directories: grokDirectories });
     for (const { provider, format, directories } of sources) {
-      for (const { dir: directory, transcriptDirs, fileName, refreshing } of directories) {
+      for (const {
+        dir: directory,
+        transcriptDirs,
+        fileName,
+        refreshing,
+        instanceId,
+      } of directories) {
         if (refreshing) {
+          addOwner(provider, directory, instanceId);
           const key = `${provider}\0${directory}`;
           if (seen.has(key)) continue;
           seen.add(key);
@@ -874,6 +896,7 @@ export const make = Effect.gen(function* () {
         const sourceKey = provider + "\0" + directory;
         const previous = sourceCache.get(sourceKey);
         const dir = yield* resolvePathWithFallback(directory, previous?.dir);
+        addOwner(provider, dir, instanceId);
         const requestedRoots =
           transcriptDirs !== undefined && transcriptDirs.length > 0 ? transcriptDirs : [directory];
         const resolvedRoots = Object.fromEntries(
@@ -963,7 +986,7 @@ export const make = Effect.gen(function* () {
         });
       }
     }
-    return { dirs, pending };
+    return { dirs, pending, owners };
   });
 
   let base: ReturnType<typeof scanCacheBase> | undefined;
@@ -1843,6 +1866,7 @@ export const make = Effect.gen(function* () {
       input.sinceTime ?? null,
       input.untilTime ?? null,
       input.modelFilter ?? null,
+      input.bySession === true,
       settings,
       ratesVer,
       cacheVer,
@@ -1906,7 +1930,12 @@ export const make = Effect.gen(function* () {
     // On a restarted server before the large scan cache is parsed, answer a provisional daily
     // read straight from the persisted summary snapshot (validated against scan/rates cache stat)
     // and warm the raw caches in the background for the follow-up exact scan.
-    if (provisional && input.resolution !== "hour" && !scanCacheLoaded) {
+    if (
+      provisional &&
+      input.resolution !== "hour" &&
+      input.bySession !== true &&
+      !scanCacheLoaded
+    ) {
       yield* ensurePersistedSummariesLoaded;
       const saved = persistedSummaries.get(persistedSummaryKey(input, settings))?.summary;
       if (saved !== undefined && persistedFingerprint !== undefined) {
@@ -2032,15 +2061,16 @@ export const make = Effect.gen(function* () {
       );
       return {
         scannedDirs: collected.scanned,
+        owners: resolved.owners,
         effectiveScannedAtMs: collected.effectiveScannedAtMs,
         fromMemory,
         skipsPricing,
       };
     });
-    const [{ scannedDirs, effectiveScannedAtMs, fromMemory, skipsPricing }] = yield* Effect.all(
-      [collect, provisional ? Effect.void : ensureRates(false)],
-      { concurrency: 2 },
-    );
+    const [{ scannedDirs, owners, effectiveScannedAtMs, fromMemory, skipsPricing }] =
+      yield* Effect.all([collect, provisional ? Effect.void : ensureRates(false)], {
+        concurrency: 2,
+      });
 
     const priceOverrides = createOverrideRateTable(settings.usagePriceOverrides);
     const modelAliases = resolveModelAliases(settings.usageModelAliases);
@@ -2218,7 +2248,7 @@ export const make = Effect.gen(function* () {
     const rateModelResolver = (provider: UsageProviderKind, model: string) =>
       providerRateModels.get(provider)?.(model);
 
-    const aggregator = new UsageAggregator({
+    const aggregateOptions = {
       timeZone: input.timeZone,
       sinceDay: input.sinceDay,
       untilDay: input.untilDay,
@@ -2229,7 +2259,10 @@ export const make = Effect.gen(function* () {
       modelAliases,
       rateModel: rateModelResolver,
       ...(input.modelFilter === undefined ? {} : { modelFilter: input.modelFilter }),
-    });
+    };
+    const aggregator = new UsageAggregator(aggregateOptions);
+    const sessionAggregator =
+      input.bySession === true ? new UsageAggregator(aggregateOptions) : undefined;
 
     let resolvedAny = false;
     for (const { reader } of transcriptReaders) {
@@ -2387,6 +2420,7 @@ export const make = Effect.gen(function* () {
         const cached = activeCachedFiles.get(file);
         const canUseRollup =
           isDaily &&
+          sessionAggregator === undefined &&
           cached !== undefined &&
           isIsolatedCachedFile(cached) &&
           !duplicateCachedFiles.has(cached) &&
@@ -2461,6 +2495,7 @@ export const make = Effect.gen(function* () {
             eventOccurrences.set(key, occurrence);
             usageRecord = { ...record, dedupeKey: key + ":" + occurrence };
           }
+          sessionAggregator?.add(usageRecord, sessionSource(dir, record.sessionId));
           if (aggregator.add(usageRecord, dir)) {
             counted = true;
             if (record.sessionId.length > 0) sessionIds.add(record.sessionId);
@@ -2563,6 +2598,9 @@ export const make = Effect.gen(function* () {
       sources,
       pricing: summaryPricing,
       scanDurationMs: Math.max(0, finishedAtMs - startedAtMs),
+      ...(sessionAggregator === undefined
+        ? {}
+        : { sessionTotals: sessionTotalsOf(sessionAggregator.finish().buckets, owners) }),
       ...(input.modelFilter === undefined ? {} : { modelFilter: input.modelFilter }),
       accessRequests: pendingAccessRequests,
       revision,
@@ -2584,7 +2622,7 @@ export const make = Effect.gen(function* () {
         summary,
         effectiveScannedAtMs,
       );
-      if (isDaily) {
+      if (isDaily && input.bySession !== true) {
         rememberPersistedSummary(
           persistedSummaryKey(input, settings),
           summary,
@@ -2628,6 +2666,7 @@ export const make = Effect.gen(function* () {
       input.awaitRefresh === true,
       provisional,
       input.modelFilter ?? null,
+      input.bySession === true,
       !provisional ? (input.maxStaleMs ?? 0) : 0,
     ]);
 
@@ -2663,7 +2702,9 @@ export const make = Effect.gen(function* () {
       }),
     );
     const summary = yield* Deferred.await(deferred);
+    // The revision covers buckets only; session totals can change on their own.
     if (
+      input.bySession !== true &&
       ifRevision !== undefined &&
       summary.revision !== undefined &&
       ifRevision === summary.revision

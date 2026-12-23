@@ -1694,6 +1694,65 @@ describe("UsageService", () => {
       }),
   );
 
+  it.effect("totals the same window by session and account when asked", () =>
+    Effect.gen(function* () {
+      const { transcript, settings, home } = yield* setup;
+      const second = NodePath.join(home, "claude-second");
+      yield* Effect.promise(async () => {
+        // The resumed copy repeats message 1, which stays with the session that sent it.
+        await NodeFSP.writeFile(transcript, claudeLine(1, 5) + claudeLine(2, 7));
+        await NodeFSP.writeFile(
+          NodePath.join(NodePath.dirname(transcript), "zz-resumed.jsonl"),
+          claudeLine(1, 5, undefined, "session-2") + claudeLine(3, 11, undefined, "session-2"),
+        );
+        await NodeFSP.mkdir(NodePath.join(second, "projects"), { recursive: true });
+        await NodeFSP.writeFile(
+          NodePath.join(second, "projects", "session.jsonl"),
+          claudeLine(4, 13, undefined, "session-3"),
+        );
+      });
+      const accounts = {
+        ...settings,
+        providerInstances: {
+          ...settings.providerInstances,
+          [ProviderInstanceId.make("claude-second")]: {
+            driver: ProviderDriverKind.make("claudeAgent"),
+            config: { homePath: second },
+          },
+        },
+      };
+      yield* Effect.gen(function* () {
+        const usage = yield* UsageService.make;
+        const plain = yield* usage.readSummary(WINDOW);
+        assert.isUndefined(plain.sessionTotals);
+        for (const window of [WINDOW, HOURLY]) {
+          const summary = yield* usage.readSummary({
+            ...window,
+            bySession: true,
+            ifRevision: plain.revision,
+          });
+          assert.strictEqual(totalOutputTokens(summary), 36);
+          assert.deepStrictEqual(
+            (summary.sessionTotals ?? [])
+              .map((entry) => [
+                entry.sessionIds.join(),
+                entry.instanceIds.join(),
+                entry.totals.outputTokens,
+              ])
+              .toSorted(),
+            [
+              ["session-1", "claudeAgent", 12],
+              ["session-2", "claudeAgent", 11],
+              ["session-3", "claude-second", 13],
+            ],
+          );
+        }
+      }).pipe(
+        Effect.provide(layerService({ prefix: "usage-by-session", home, settings: accounts })),
+      );
+    }),
+  );
+
   it.effect("reads enabled accounts once across shared and aliased homes", () =>
     Effect.gen(function* () {
       const { transcript, settings, home } = yield* setup;
