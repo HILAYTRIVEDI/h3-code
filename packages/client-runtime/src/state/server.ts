@@ -1737,6 +1737,14 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:scheduled-tasks:live",
       tag: WS_METHODS.scheduledTasksSubscribe,
     }),
+    proofs: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:proofs",
+      tag: WS_METHODS.proofSubscribe,
+    }),
+    proofAction: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:proof-action",
+      tag: WS_METHODS.proofAction,
+    }),
     brain: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:brain",
       tag: WS_METHODS.brainSubscribe,

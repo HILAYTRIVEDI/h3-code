@@ -15,6 +15,7 @@ import {
   OrchestratorOpenInput,
   OrchestratorOpenResult,
 } from "./brain.ts";
+import { ProofActionInput, ProofError, ProofState } from "./proof.ts";
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
   AgentMcpServers,
@@ -736,6 +737,8 @@ export const WS_METHODS = {
   workflowsDeleteDefinition: "workflows.deleteDefinition",
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
+  proofSubscribe: "proof.subscribe",
+  proofAction: "proof.action",
   brainSubscribe: "brain.subscribe",
   brainSave: "brain.save",
   brainDelete: "brain.delete",
@@ -2749,6 +2752,19 @@ const WsScheduledTasksRotateWebhookTokenRpc = Rpc.make(
   },
 );
 
+const proofRpcError = Schema.Union([ProofError, EnvironmentAuthorizationError]);
+const WsProofSubscribeRpc = Rpc.make(WS_METHODS.proofSubscribe, {
+  payload: Schema.Struct({}),
+  success: ProofState,
+  error: proofRpcError,
+  stream: true,
+});
+const WsProofActionRpc = Rpc.make(WS_METHODS.proofAction, {
+  payload: ProofActionInput,
+  success: Schema.Struct({}),
+  error: proofRpcError,
+});
+
 const brainRpcError = Schema.Union([BrainError, EnvironmentAuthorizationError]);
 const WsBrainSubscribeRpc = Rpc.make(WS_METHODS.brainSubscribe, {
   payload: Schema.Struct({}),
@@ -2960,6 +2976,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkflowsSaveDefinitionRpc,
   WsWorkflowsDeleteDefinitionRpc,
   WsScheduledTasksSubscribeRpc,
+  WsProofSubscribeRpc,
+  WsProofActionRpc,
   WsBrainSubscribeRpc,
   WsBrainSaveRpc,
   WsBrainDeleteRpc,

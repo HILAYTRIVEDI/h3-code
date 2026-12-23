@@ -38,6 +38,11 @@ export function ProjectActionsList({
             <span dir={textDirection(script.name)} className="min-w-0 truncate">
               {script.name}
             </span>
+            {script.runWhenDone ? (
+              <span className="shrink-0 rounded-sm border border-border/60 px-1.5 py-px text-2xs font-normal text-muted-foreground">
+                {gt({ context: "badge, action checks the agent's work when it finishes" })`check`}
+              </span>
+            ) : null}
             {script.runOnWorktreeCreate ? (
               <span className="shrink-0 rounded-sm border border-border/60 px-1.5 py-px text-2xs font-normal text-muted-foreground">
                 {gt({ context: "badge, action runs when a worktree is created" })`setup`}

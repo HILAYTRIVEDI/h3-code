@@ -1,4 +1,5 @@
 import { formatModelSlugName } from "@t3tools/shared/model";
+import { ProofMark } from "../proof/ProofMark";
 import { useSharedThreadPullRequestBadge } from "~/state/pullRequests";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import { asLaunchingThread } from "@t3tools/client-runtime/state/thread-inbox";
@@ -2016,6 +2017,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             {hostPressureIcon}
             {multiline || !shows("terminals") ? null : terminalStatusIcon}
             {multiline || !shows("issues") ? null : issueBadge}
+            <ProofMark environmentId={thread.environmentId} threadId={thread.id} />
             {/* With two accounts of one agent, the row says which one the session uses. */}
             {variant === "folder" && showInstanceBadge ? (
               <SidebarProviderStack

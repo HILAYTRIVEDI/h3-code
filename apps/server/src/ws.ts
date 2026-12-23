@@ -157,6 +157,7 @@ import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.t
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as Brain from "./brain/Brain.ts";
+import * as ProofService from "./proof/ProofService.ts";
 import { makeOpenOrchestrator } from "./brain/openOrchestrator.ts";
 import * as HomeWidgets from "./homeWidgets.ts";
 import * as Keybindings from "./keybindings.ts";
@@ -3328,6 +3329,7 @@ const layerWsRpc = (
         const scheduledTasks = yield* ScheduledTasks.ScheduledTaskService;
         const homeWidgets = yield* HomeWidgets.HomeWidgetService;
         const brain = yield* Brain.Brain;
+        const proofs = yield* ProofService.ProofService;
         const openOrchestrator = yield* makeOpenOrchestrator;
         const workflows = yield* Workflows.Workflows;
         const workflowDefinitions = yield* WorkflowRuntime.WorkflowDefinitions;
@@ -3902,6 +3904,8 @@ const layerWsRpc = (
             Effect.annotateCurrentSpan({ "scheduled_task.id": input.id }).pipe(
               Effect.andThen(scheduledTasks.setEnabled(input)),
             ),
+          [WS_METHODS.proofSubscribe]: () => proofs.changes,
+          [WS_METHODS.proofAction]: (input) => proofs.act(input).pipe(Effect.as({})),
           [WS_METHODS.brainSubscribe]: () => brain.changes,
           [WS_METHODS.brainSave]: (input) => brain.save(input),
           [WS_METHODS.brainDelete]: ({ ids }) => brain.remove(ids).pipe(Effect.as({})),

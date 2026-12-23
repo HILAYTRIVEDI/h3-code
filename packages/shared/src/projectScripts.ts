@@ -60,6 +60,11 @@ export function settleProjectScript(scripts: readonly ProjectScript[]): ProjectS
   return scripts.find((script) => script.runOnSettle === true) ?? null;
 }
 
+/** The project's checks, in the order they are listed. */
+export function proofProjectScripts(scripts: readonly ProjectScript[]): readonly ProjectScript[] {
+  return scripts.filter((script) => script.runWhenDone === true);
+}
+
 /**
  * Leading spaces omit scripts from Bash history with ignorespace/ignoreboth,
  * zsh with HIST_IGNORE_SPACE, and fish. Only the first line is prefixed, so later

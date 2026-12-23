@@ -12,6 +12,18 @@ Use the **"Applying settings for …"** selector at the top of Settings (web/des
 - Click the **layers icon** beside a server setting to inspect its inheritance chain, jump to overriding projects, or **Reset all** back to the environment default.
 - **Per-project providers**: With a project selected in **Settings → Providers**, toggling a provider enables or disables it for that project only (in either direction). Running turns finish; no new turns start on a disabled provider.
 
+## Check the agent's work
+
+Add a command such as `npm test` as a project action and turn on **Check the agent's work with this
+when it finishes**. You can mark several. After each finished turn that changed files, H3 Code runs
+them in order in the session's folder:
+
+- The sidebar row and the message box show **passed** or **failed**. The exit code decides.
+- On a failure, **Show output** shows the end of the log, and **Ask agent to fix** sends it to the agent.
+- Turns that changed nothing, were stopped, or belong to a subagent are not checked.
+- A check may take 10 minutes. A new turn cancels checks still running for the last one.
+- Checks run as you, on your machine, with `CI=1` set so test tools don't stay open.
+
 ## Pin and archive projects
 
 - **Pin**: Pinned projects sort first in project pickers, the command palette, the sidebar filter, and mobile (`mod+shift+p` on a highlighted row, or **Settings → Projects**).
