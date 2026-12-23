@@ -1,4 +1,5 @@
 import {
+  ServerPrepareTriageError,
   AgentFeedbackRequestError,
   AgentToolsListError,
   GitCommandError,
@@ -305,7 +306,6 @@ import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
 import * as HostResources from "./resourceTelemetry/HostResources.ts";
 import * as UsageService from "./usage/UsageService.ts";
 import * as TraceDiagnostics from "./diagnostics/TraceDiagnostics.ts";
-import * as TriageService from "./triage/TriageService.ts";
 import * as PullRequestService from "./pullRequest/PullRequestService.ts";
 import * as IssueService from "./issue/IssueService.ts";
 import * as ThreadIssueService from "./orchestration-v2/ThreadIssueService.ts";
@@ -3412,7 +3412,6 @@ const layerWsRpc = (
           true,
         );
         const processDiagnostics = yield* ProcessDiagnostics.ProcessDiagnostics;
-        const triage = yield* TriageService.TriageService;
         const hostResources = yield* HostResources.HostResources;
         const processResourceMonitor = yield* ProcessResourceMonitor.ProcessResourceMonitor;
         const relayClient = yield* RelayClient.RelayClient;
@@ -4301,7 +4300,7 @@ const layerWsRpc = (
           [WS_METHODS.serverRefreshUsageRates]: (_input) => usage.refreshRates,
           [WS_METHODS.serverCheckOtlpEndpoint]: (input) => otlpEndpointCheck.check(input),
           [WS_METHODS.serverListTextGeneratorModels]: (input) => textGenerators.listModels(input),
-          [WS_METHODS.serverPrepareTriage]: (input) => triage.prepare(input),
+          [WS_METHODS.serverPrepareTriage]: (_input) => new ServerPrepareTriageError({}),
           [WS_METHODS.serverSignalProcess]: (input) => processDiagnostics.signal(input),
           [WS_METHODS.cloudGetRelayClientStatus]: (_input) => relayClient.resolve,
           [WS_METHODS.cloudInstallRelayClient]: (_input) =>

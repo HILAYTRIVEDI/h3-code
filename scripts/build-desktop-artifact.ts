@@ -2860,7 +2860,8 @@ export const resolveGitHubPublishConfig = Effect.fn("resolveGitHubPublishConfig"
     Option.getOrUndefined(env.githubRepository)?.trim() ||
     ""
   ).trim();
-  if (!rawRepo) return undefined;
+  // H3 Code must never update itself into the official T3 Code release.
+  if (!rawRepo || rawRepo.toLowerCase() === "pingdotgg/t3code") return undefined;
 
   const [owner, repo, ...rest] = rawRepo.split("/");
   if (!owner || !repo || rest.length > 0) return undefined;

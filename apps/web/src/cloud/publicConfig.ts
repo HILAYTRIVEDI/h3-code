@@ -1,8 +1,4 @@
-import {
-  clerkFrontendApiHostnameFromPublishableKey,
-  relayClerkTokenOptions,
-} from "@t3tools/shared/relayAuth";
-import { normalizeSecureRelayUrl } from "@t3tools/shared/relayUrl";
+import { relayClerkTokenOptions } from "@t3tools/shared/relayAuth";
 import * as Schema from "effect/Schema";
 
 export class CloudPublicConfigMissingError extends Schema.TaggedError<CloudPublicConfigMissingError>()(
@@ -26,57 +22,14 @@ export function trimNonEmpty(value: string | undefined): string | null {
   return value?.trim() || null;
 }
 
-function resolveConnectConfig() {
-  const clerkPublishableKey = trimNonEmpty(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
-  const clerkJwtTemplate = trimNonEmpty(import.meta.env.VITE_CLERK_JWT_TEMPLATE);
-  const relayUrl = trimNonEmpty(import.meta.env.VITE_T3CODE_RELAY_URL);
-
-  // Keep each deployment's Clerk identity and relay together, even with a partial override.
-  if (!clerkPublishableKey && !clerkJwtTemplate && !relayUrl && typeof window !== "undefined") {
-    const bundled = window.desktopBridge?.connectConfig;
-    if (bundled) return bundled;
-  }
-  return { clerkPublishableKey, clerkJwtTemplate, relayUrl };
-}
-
+/** T3 Connect is cut from H3 Code: there is no account service or relay to configure. */
 export function resolveCloudPublicConfig(): CloudPublicConfig {
-  const { clerkPublishableKey, clerkJwtTemplate, relayUrl } = resolveConnectConfig();
-  return {
-    clerkPublishableKey,
-    clerkJwtTemplate,
-    relayUrl: normalizeSecureRelayUrl(relayUrl ?? ""),
-  };
+  return { clerkPublishableKey: null, clerkJwtTemplate: null, relayUrl: null };
 }
 
-export function hasCloudPublicConfig(config = resolveCloudPublicConfig()): boolean {
-  if (!config.clerkPublishableKey || !config.clerkJwtTemplate || !config.relayUrl) {
-    return false;
-  }
-
-  // Electron has its own auth runtime; development keys also support private browser origins.
-  if (
-    typeof window === "undefined" ||
-    window.desktopBridge !== undefined ||
-    !config.clerkPublishableKey.startsWith("pk_live_")
-  ) {
-    return true;
-  }
-
-  try {
-    // Custom Frontend API hosts use clerk.<production domain>.
-    const domain = clerkFrontendApiHostnameFromPublishableKey(config.clerkPublishableKey).replace(
-      /^clerk\./u,
-      "",
-    );
-    const { hostname, protocol, port } = window.location;
-    return (
-      protocol === "https:" &&
-      port === "" &&
-      (hostname === domain || hostname.endsWith(`.${domain}`))
-    );
-  } catch {
-    return false;
-  }
+/** Every Connect entry point in the UI checks this first. */
+export function hasCloudPublicConfig(_config?: CloudPublicConfig): boolean {
+  return false;
 }
 
 export function resolveRelayClerkTokenOptions() {
