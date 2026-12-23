@@ -1,6 +1,7 @@
 import { pipe } from "effect/Function";
 import type { DesktopBridge } from "@t3tools/contracts";
 import { safeErrorLogAttributes } from "@t3tools/client-runtime/errors";
+import { H3_DEFAULT_THEME_HALVES } from "@t3tools/shared/h3Themes";
 import * as Schema from "effect/Schema";
 import { useSyncExternalStore } from "react";
 import {
@@ -59,10 +60,18 @@ export function readThemeHalvesRaw(): { light?: string; dark?: string } {
   return readStoredThemeHalvesRaw();
 }
 
+/** The stored mix. A profile that never chose a theme gets the H3 pair; index.html mirrors this. */
+function readThemeHalvesItem(): string | null {
+  const stored = window.localStorage.getItem(THEME_HALVES_STORAGE_KEY);
+  return stored === null && window.localStorage.getItem(STORAGE_KEY) === null
+    ? JSON.stringify(H3_DEFAULT_THEME_HALVES)
+    : stored;
+}
+
 function readStoredThemeHalves(onReadFailure?: () => void): ThemeHalves | null {
   if (typeof window === "undefined") return null;
   try {
-    return parseThemeHalves(window.localStorage.getItem(THEME_HALVES_STORAGE_KEY));
+    return parseThemeHalves(readThemeHalvesItem());
   } catch {
     onReadFailure?.();
     return null;
@@ -72,9 +81,7 @@ function readStoredThemeHalves(onReadFailure?: () => void): ThemeHalves | null {
 // Pruning unresolved published palettes would erase their halves when merging.
 function readStoredThemeHalvesRaw(): { light?: string; dark?: string } {
   try {
-    const value: unknown = JSON.parse(
-      window.localStorage.getItem(THEME_HALVES_STORAGE_KEY) ?? "null",
-    );
+    const value: unknown = JSON.parse(readThemeHalvesItem() ?? "null");
     if (value === null || typeof value !== "object") return {};
     const halves: { light?: string; dark?: string } = {};
     for (const appearance of ["light", "dark"] as const) {

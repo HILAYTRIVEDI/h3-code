@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
+import { H3_DEFAULT_THEME_HALVES, H3_THEMES } from "@t3tools/shared/h3Themes";
 import indexHtml from "../index.html?raw";
 import {
   CUSTOM_THEMES_STORAGE_KEY,
@@ -197,6 +198,33 @@ describe("index.html boot script", () => {
   it.each(parityCases)("matches the runtime appearance: $name", ({ storage, prefersDark }) => {
     const boot = runBootScript({ storage, prefersDark });
     expect(boot.isDark).toBe(runtimeResolvedAppearance(storage, prefersDark) === "dark");
+  });
+
+  it.each(H3_THEMES.map((theme) => [theme.label, theme] as const))(
+    "boots straight into %s",
+    (_label, theme) => {
+      const boot = runBootScript({
+        storage: { [THEME_STORAGE_KEY]: theme.id },
+        prefersDark: theme.appearance !== "dark",
+      });
+      expect(boot.themeId).toBe(theme.id);
+      expect(boot.isDark).toBe(theme.appearance === "dark");
+      expect(boot.bootVariables["--boot-background"]).toBe(theme.colors.canvas);
+      expect(boot.bootVariables["--boot-foreground"]).toBe(theme.colors.text);
+      expect(boot.bootVariables["--boot-accent"]).toBe(theme.colors.accent);
+      expect(boot.metaContent).toBe(theme.colors.chrome);
+    },
+  );
+
+  it("gives a profile that never chose a theme the H3 pair, and leaves a chosen one alone", () => {
+    expect(runBootScript({ prefersDark: true }).themeId).toBe(H3_DEFAULT_THEME_HALVES.dark);
+    expect(runBootScript({ prefersDark: false }).themeId).toBe(H3_DEFAULT_THEME_HALVES.light);
+    const standard = runBootScript({
+      storage: { [THEME_STORAGE_KEY]: "system" },
+      prefersDark: true,
+    });
+    expect(standard.themeId).toBeUndefined();
+    expect(standard.backgroundColor).toBe("#000000");
   });
 
   it("keeps every built-in boot splash in sync with the real palettes", () => {

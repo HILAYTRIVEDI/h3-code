@@ -52,6 +52,54 @@
         // Keep this small boot-time copy in sync with the built-in palettes so
         // the selected theme is visible before the app has mounted.
         const BUILT_IN_THEME_PALETTES = {
+          "h3-petrol": {
+            dark: {
+              background: "#032b2d",
+              foreground: "#f4f6ee",
+              accent: "#f7df3e",
+              chrome: "#032b2d",
+            },
+          },
+          "h3-pitch-black": {
+            dark: {
+              background: "#000000",
+              foreground: "#f4f6ee",
+              accent: "#ff5b3a",
+              chrome: "#000000",
+            },
+          },
+          "h3-ink": {
+            dark: {
+              background: "#070d0e",
+              foreground: "#f4f6ee",
+              accent: "#8fd8ff",
+              chrome: "#070d0e",
+            },
+          },
+          "h3-porcelain": {
+            light: {
+              background: "#f4f6ee",
+              foreground: "#05282a",
+              accent: "#0b5a57",
+              chrome: "#f4f6ee",
+            },
+          },
+          "h3-lemon-paper": {
+            light: {
+              background: "#fdf8d6",
+              foreground: "#05282a",
+              accent: "#05282a",
+              chrome: "#fdf8d6",
+            },
+          },
+          "h3-coral-paper": {
+            light: {
+              background: "#fff1ec",
+              foreground: "#05282a",
+              accent: "#ff5b3a",
+              chrome: "#fff1ec",
+            },
+          },
           "t3-chat": {
             light: {
               background: "oklch(0.982446 0.010114 325.653)",
@@ -138,6 +186,12 @@
           "ocean",
           "ember",
           "iris",
+          "h3-petrol",
+          "h3-pitch-black",
+          "h3-ink",
+          "h3-porcelain",
+          "h3-lemon-paper",
+          "h3-coral-paper",
           "t3-chat-dark",
           "t3-grove",
           "t3-ocean",
@@ -248,7 +302,11 @@
             themeModes !== null;
           const theme = isKnownTheme && storedTheme ? storedTheme : "system";
           const isThemed = isKnownTheme && themeModes !== null;
-          const baseAppearance = customTheme ? customTheme.appearance : "light";
+          const baseAppearance = customTheme
+            ? customTheme.appearance
+            : builtInModes && !builtInModes.includes("light")
+              ? "dark"
+              : "light";
           const systemMode = prefersDark ? "dark" : "light";
           const storedAppearanceMode = window.localStorage.getItem(
             THEME_APPEARANCE_MODE_STORAGE_KEY,
@@ -272,9 +330,12 @@
           let halfThemeId = null;
           let halfCustomTheme = null;
           try {
-            const halvesRaw = JSON.parse(
-              window.localStorage.getItem(THEME_HALVES_STORAGE_KEY) ?? "null",
-            );
+            const storedHalves = window.localStorage.getItem(THEME_HALVES_STORAGE_KEY);
+            // Mirrors useTheme: a profile that never chose a theme gets the H3 pair.
+            const halvesRaw =
+              storedHalves === null && storedTheme === null
+                ? { light: "h3-porcelain", dark: "h3-petrol" }
+                : JSON.parse(storedHalves ?? "null");
             const candidate = isRecord(halvesRaw) ? halvesRaw[wantedMode] : null;
             if (typeof candidate === "string") {
               const halfId = LEGACY_THEME_IDS[candidate] ?? candidate;

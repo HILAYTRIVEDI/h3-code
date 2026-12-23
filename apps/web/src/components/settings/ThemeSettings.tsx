@@ -54,9 +54,11 @@ import {
   type ThemeMode,
 } from "./ThemePreviewCircles";
 import { ThemeWireframe } from "./ThemeWireframe";
+import { H3_THEMES } from "@t3tools/shared/h3Themes";
 import { T, useGT, plural, part } from "gt-react";
 
 const MAINTAINER_THEMES: ReadonlyArray<ThemeDefinition> = [
+  ...H3_THEMES,
   T3_CHAT_THEME,
   GROVE_THEME,
   OCEAN_THEME,

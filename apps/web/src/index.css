@@ -1939,6 +1939,26 @@ body {
   padding: 0;
 }
 
+/* H3 themes: links take the theme's line colour instead of the standard blue. */
+html[data-theme-id^="h3-"],
+html.dark[data-theme-id^="h3-"] {
+  --info-foreground: var(--app-theme-focus);
+}
+
+/* These two draw links in the text colour, so an underline tells them apart. */
+html:is([data-theme-id="h3-lemon-paper"], [data-theme-id="h3-coral-paper"])
+  .chat-markdown
+  a:not(.chat-markdown-file-link, :has([data-slot="context-chip-label"])) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Coral is 2.8:1 on this paper, so it fills buttons only. Text and icons use the ink. */
+html[data-theme-id="h3-coral-paper"]
+  :is(.text-primary, [class*="hover:text-primary"]:hover, a:hover) {
+  color: var(--foreground);
+}
+
 /* H3 Code type: page and section headings are 800, and figures use the code font. */
 h1,
 h2 {
