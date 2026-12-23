@@ -1,0 +1,45 @@
+# Maintaining H3 Code
+
+H3 Code is a private fork of [T3 Code](https://github.com/pingdotgg/t3code) (MIT). Never push it to a public remote; the `upstream` remote has pushing disabled.
+
+- **Branches:** `main` follows upstream unchanged. `h3-code` holds the fork.
+- **Everything the fork changed:** `git log --oneline main..h3-code` and `git diff --stat main...h3-code`.
+
+## Data folders
+
+| App                 | Data                                               |
+| ------------------- | -------------------------------------------------- |
+| Installed H3 Code   | `~/.h3` and `~/Library/Application Support/h3code` |
+| Development preview | `~/.h3-dev`                                        |
+| T3 Code             | `~/.t3`, never touched by H3 Code                  |
+
+## Get updates from T3 Code
+
+```sh
+git switch main && git pull --ff-only upstream main
+git switch h3-code && git merge main
+pnpm install
+vp check && vp run i18n:check && vp run knip:check && vp test
+```
+
+If a merge goes wrong, `git merge --abort` returns to where you were. Check these after each merge:
+
+1. **New telemetry.** Look through `git diff ORIG_HEAD HEAD -- '*[tT]elemetry*' '*otel*'` and search the changes for new `https://` addresses. Files deleted by the fork that upstream changed show up as conflicts; keep them deleted.
+2. **New T3 names in UI text.** Search the changes for `T3 Code`.
+3. **New UI text.** Run `vp run i18n:generate` in `apps/web` and translate what is new.
+
+## Build the app
+
+```sh
+T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR=true vp run dist:desktop:dmg:arm64
+```
+
+The flag reuses a prebuilt helper, so Rust is not needed. Put `t3-resource-monitor` from the matching official release (`t3-<version>-darwin-arm64.tar.gz`, check it against `SHA256SUMS`) into `native/resource-monitor/target/aarch64-apple-darwin/release/`. Take a newer one when `native/resource-monitor` changed. The app has no update feed; build and install it again to update.
+
+## Where the T3 name remains, and why
+
+- `@t3tools/*` packages, `T3CODE_*` variables, the `t3` command, storage keys and protocol fields: internal names that upstream code and saved data rely on.
+- Names sent to other services (the Codex client name, the ChatGPT sign-in `agent_name_hint`, Antigravity and Muse client info): their servers may only accept known clients.
+- `LICENSE`, copyright notices and `TRADEMARK.md`: required by the license.
+- Links to T3 Code's source, release notes and model list: they lead to the original project.
+- The mobile app, Windows installer process names, release scripts, code comments and most pages in `docs/`: not used by this app, and left alone so updates merge cleanly.
