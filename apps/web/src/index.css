@@ -1965,7 +1965,13 @@ h2 {
   font-weight: var(--font-weight-bold);
 }
 
-.tabular-nums {
+/* The project picker inside the "What should we build in …" heading. */
+h1 button,
+h1 button * {
+  font-weight: inherit;
+}
+
+.tabular-nums:not(.font-sans) {
   font-family: var(--font-mono);
 }
 

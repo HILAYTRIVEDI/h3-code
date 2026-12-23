@@ -310,6 +310,7 @@ import {
   SidebarProjectFolderHeader,
   sidebarFolderRowId,
 } from "./sidebar/SidebarProjectFolderHeader";
+import { SidebarProjectArchivedThreads } from "./sidebar/SidebarProjectArchivedThreads";
 import {
   SidebarDragBoundary,
   SidebarSectionHeader,
@@ -1515,8 +1516,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           [...scopeGroups, ...projectGroups.filter((project) => project.archived)]
         : scopedProjectGroups
       : null,
+    // A project shows before its first session, so one can start from its folder. With a machine
+    // hidden, empty folders would cover the button that shows every machine again.
     keepEmptyFolders: (group) =>
-      scopedProjectGroups.length > 0 || (group.pinned && !group.archived),
+      scopedProjectGroups.length > 0 ||
+      (!group.archived && !group.isScratch && (group.pinned || excludedEnvironmentIds.size === 0)),
   });
 
   const setThreadGroups = useSetThreadGroups();
@@ -4335,6 +4339,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                     : gt`Show less`}
                                 </button>
                               </li>,
+                            );
+                          }
+                          if (!folder.collapsed) {
+                            items.push(
+                              <SidebarProjectArchivedThreads
+                                key={`project-folder-archived:${folder.group.projectKey}`}
+                                group={folder.group}
+                                className={REVEAL_ROW_CLASS_NAME}
+                              />,
                             );
                           }
                         }
