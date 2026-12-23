@@ -7,11 +7,24 @@ H3 Code is a private fork of [T3 Code](https://github.com/pingdotgg/t3code) (MIT
 
 ## Data folders
 
-| App                 | Data                                               |
-| ------------------- | -------------------------------------------------- |
-| Installed H3 Code   | `~/.h3` and `~/Library/Application Support/h3code` |
-| Development preview | `~/.h3-dev`                                        |
-| T3 Code             | `~/.t3`, never touched by H3 Code                  |
+| App                            | Data                                               |
+| ------------------------------ | -------------------------------------------------- |
+| Installed H3 Code              | `~/.h3` and `~/Library/Application Support/h3code` |
+| Development preview, when used | `~/.h3-dev`                                        |
+| T3 Code                        | `~/.t3`, never touched by H3 Code                  |
+
+## Set up the tools again
+
+Building needs tools that are not kept installed. `~/Developer/h3code-toolchain` holds `env.sh`, the pinned pnpm version, the logo files and the prebuilt helper.
+
+```sh
+nvm install 26.15.1
+(cd ~/Developer/h3code-toolchain && npm ci)
+source ~/Developer/h3code-toolchain/env.sh
+cd ~/Developer/h3code && pnpm install
+```
+
+To try changes before building, run `node scripts/dev-runner.ts dev:desktop --home-dir ~/.h3-dev`. It never uses the installed app's data.
 
 ## Get updates from T3 Code
 
@@ -34,7 +47,7 @@ If a merge goes wrong, `git merge --abort` returns to where you were. Check thes
 T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR=true vp run dist:desktop:dmg:arm64
 ```
 
-The flag reuses a prebuilt helper, so Rust is not needed. Put `t3-resource-monitor` from the matching official release (`t3-<version>-darwin-arm64.tar.gz`, check it against `SHA256SUMS`) into `native/resource-monitor/target/aarch64-apple-darwin/release/`. Take a newer one when `native/resource-monitor` changed. The app has no update feed; build and install it again to update.
+The flag reuses a prebuilt helper, so Rust is not needed. Copy `~/Developer/h3code-toolchain/resource-monitor/t3-resource-monitor`, or the one from the matching official release (`t3-<version>-darwin-arm64.tar.gz`, check it against `SHA256SUMS`) into `native/resource-monitor/target/aarch64-apple-darwin/release/`. Take a newer one when `native/resource-monitor` changed. The app has no update feed; build and install it again to update.
 
 ## Where the T3 name remains, and why
 
