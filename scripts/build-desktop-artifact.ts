@@ -4213,7 +4213,9 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
       ? path.join(stageAppDir, WINDOWS_SERVER_RESOURCE_SOURCE_DIR, WINDOWS_SERVER_ASAR_RESOURCE)
       : undefined;
   const stagePackageJson: StagePackageJson = {
-    name: "t3code",
+    // Electron names its Keychain entry after this before the app sets its own name. "t3code" would
+    // ask for the key of an installed T3 Code.
+    name: "h3code",
     version: appVersion,
     buildVersion: appVersion,
     t3codeCommitHash: commitHash,
