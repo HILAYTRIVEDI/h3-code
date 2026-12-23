@@ -209,9 +209,15 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
    default stacks are mirrored in `appearanceFonts.ts`. */
 @theme {
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
+    "Funnel Display Variable", -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI",
+    system-ui, sans-serif;
   --font-mono:
-    ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    "JetBrains Mono Variable", "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono",
+    monospace;
+  /* H3 Code weights: 450 body, 600 labels, 800 headings. */
+  --font-weight-normal: 450;
+  --font-weight-medium: 600;
+  --font-weight-bold: 800;
 }
 
 @theme inline {
@@ -1928,8 +1934,19 @@ body {
   /* Reference the theme token (not a literal stack) so the Settings ->
      Appearance runtime override of --font-sans reaches all interface text. */
   font-family: var(--font-sans);
+  font-weight: var(--font-weight-normal);
   margin: 0;
   padding: 0;
+}
+
+/* H3 Code type: page and section headings are 800, and figures use the code font. */
+h1,
+h2 {
+  font-weight: var(--font-weight-bold);
+}
+
+.tabular-nums {
+  font-family: var(--font-mono);
 }
 
 [data-preview-url-input],

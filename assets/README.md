@@ -1,3 +1,7 @@
+# H3 Code icons
+
+H3 Code builds its desktop and web icons from `h3-code-logo.png` with `vp run icons:h3`. Do not run `vp run icons:export`: it would restore the T3 artwork. The text below is upstream's.
+
 # Brand icons
 
 The three Icon Composer projects are the source of truth for full application icons:
