@@ -20,6 +20,7 @@ import {
   useComposerDraftStore,
 } from "../composerDraftStore";
 import { hasPendingKeys } from "../components/chat/pendingKeys";
+import { ownModelSelection } from "../components/modelSuggestion/ownModel";
 import { newDraftId, newThreadId } from "../lib/utils";
 import { orderItemsByPreferredIds } from "../components/Sidebar.logic";
 import {
@@ -168,7 +169,16 @@ export function createNewThreadHandler(router: AnyRouter) {
     const composerModelSelection = composerActiveProvider
       ? (carrySourceComposer?.modelSelectionByProvider[composerActiveProvider] ?? null)
       : null;
-    const carryModelSelection = composerModelSelection ?? carrySourceShell?.modelSelection ?? null;
+    const shownModelSelection = composerModelSelection ?? carrySourceShell?.modelSelection ?? null;
+    const carrySourceThreadId =
+      currentRouteTarget?.kind === "server"
+        ? currentRouteTarget.threadRef.threadId
+        : carrySourceDraft?.threadId;
+    // A suggested model was for that thread's request only.
+    const carryModelSelection =
+      shownModelSelection !== null && carrySourceThreadId !== undefined
+        ? ownModelSelection(carrySourceThreadId, shownModelSelection)
+        : shownModelSelection;
     const carryInteractionMode =
       carrySourceComposer?.interactionMode ??
       carrySourceShell?.interactionMode ??

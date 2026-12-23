@@ -980,6 +980,12 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "model-suggestions",
+    title: msg("Suggest a better model"),
+    to: "/settings/chat",
+    searchTerms: [msg("model suggestion recommend haiku sonnet opus cheaper")],
+  },
+  {
     id: "skills-in-slash-menu",
     title: msg("Show skills in slash menu"),
     to: "/settings/chat",

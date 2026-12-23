@@ -12890,5 +12890,13 @@
   "af82430ae1f4707a": "Afficher une notification lorsqu’une machine demande à rejoindre T3 Connect. Fermer la notification ou refuser la demande suspend les notifications pendant 24 heures.",
   "01a419e11bbdf6df": "Ajouter une machine",
   "db97f5806fa2df30": "Nom déclaré",
-  "277c8eb540ebb206": ["Indiqué : ", { "i": 1, "v": "v" }, " ", { "i": 2, "v": "v" }, ", H3 Code ", { "i": 3, "v": "v" }]
+  "277c8eb540ebb206": ["Indiqué : ", { "i": 1, "v": "v" }, " ", { "i": 2, "v": "v" }, ", H3 Code ", { "i": 3, "v": "v" }],
+  "626c666259400d02": ["Petite demande. ", ["model"], " peut le faire et consomme moins de votre limite."],
+  "b0b6e8cd02c05188": ["Travail courant. ", ["model"], " peut le faire et consomme moins de votre limite."],
+  "2192ad222403d12e": ["Cela semble difficile. ", ["model"], " convient mieux, mais relit d'abord cette conversation."],
+  "cf54bce994ebae0b": ["Cela semble difficile. ", ["model"], " convient mieux."],
+  "475336015696113d": "Garder mon modèle",
+  "892619eb16b69867": "Suggérer un meilleur modèle",
+  "758bb96eeb965dba": "modèle suggestion recommander haiku sonnet opus moins cher",
+  "5c87f7499f78c037": "Pendant que vous écrivez, indique un modèle Claude mieux adapté à la demande. Le vôtre reste sauf si vous cliquez. N'utilise aucun token."
 }

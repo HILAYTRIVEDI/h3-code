@@ -12561,5 +12561,13 @@
   "af82430ae1f4707a": "Visa en avisering när en maskin vill ansluta. Om du stänger aviseringen eller avslår förfrågan tystas nya aviseringar i 24 timmar.",
   "01a419e11bbdf6df": "Lägg till maskin",
   "db97f5806fa2df30": "Rapporterat namn",
-  "277c8eb540ebb206": ["Rapporterat: ", { "i": 1, "v": "v" }, " ", { "i": 2, "v": "v" }, ", H3 Code ", { "i": 3, "v": "v" }]
+  "277c8eb540ebb206": ["Rapporterat: ", { "i": 1, "v": "v" }, " ", { "i": 2, "v": "v" }, ", H3 Code ", { "i": 3, "v": "v" }],
+  "626c666259400d02": ["Liten begäran. ", ["model"], " klarar det och använder mindre av din gräns."],
+  "b0b6e8cd02c05188": ["Rutinarbete. ", ["model"], " klarar det och använder mindre av din gräns."],
+  "2192ad222403d12e": ["Det här ser svårt ut. ", ["model"], " passar bättre, men läser först om den här konversationen."],
+  "cf54bce994ebae0b": ["Det här ser svårt ut. ", ["model"], " passar bättre."],
+  "475336015696113d": "Behåll min modell",
+  "892619eb16b69867": "Föreslå en bättre modell",
+  "758bb96eeb965dba": "modell förslag rekommendera haiku sonnet opus billigare",
+  "5c87f7499f78c037": "Föreslår medan du skriver en Claude-modell som passar begäran bättre. Din modell behålls om du inte klickar. Använder inga tokens."
 }

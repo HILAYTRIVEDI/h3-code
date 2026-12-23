@@ -12821,5 +12821,13 @@
   "af82430ae1f4707a": "Recibe una notificación cuando una máquina solicite unirse. Si descartas la notificación o rechazas la solicitud, se silenciarán las notificaciones durante 24 horas.",
   "01a419e11bbdf6df": "Añadir máquina",
   "db97f5806fa2df30": "Nombre declarado",
-  "277c8eb540ebb206": ["Informado: ", { "i": 1, "v": "v" }, " ", { "i": 2, "v": "v" }, ", H3 Code ", { "i": 3, "v": "v" }]
+  "277c8eb540ebb206": ["Informado: ", { "i": 1, "v": "v" }, " ", { "i": 2, "v": "v" }, ", H3 Code ", { "i": 3, "v": "v" }],
+  "626c666259400d02": ["Petición pequeña. ", ["model"], " puede hacerlo y gasta menos de tu límite."],
+  "b0b6e8cd02c05188": ["Trabajo rutinario. ", ["model"], " puede hacerlo y gasta menos de tu límite."],
+  "2192ad222403d12e": ["Esto parece difícil. ", ["model"], " es más adecuado, pero antes vuelve a leer esta conversación."],
+  "cf54bce994ebae0b": ["Esto parece difícil. ", ["model"], " es más adecuado."],
+  "475336015696113d": "Mantener mi modelo",
+  "892619eb16b69867": "Sugerir un modelo mejor",
+  "758bb96eeb965dba": "modelo sugerencia recomendar haiku sonnet opus más barato",
+  "5c87f7499f78c037": "Mientras escribes, indica un modelo de Claude más adecuado para la petición. El tuyo se mantiene salvo que hagas clic. No usa tokens."
 }

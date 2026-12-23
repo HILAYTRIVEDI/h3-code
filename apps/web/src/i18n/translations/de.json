@@ -13075,5 +13075,13 @@
   "af82430ae1f4707a": "Benachrichtigen, wenn eine Maschine beitreten möchte. Wenn du die Benachrichtigung schließt oder die Anfrage ablehnst, erhältst du 24 Stunden lang keine neuen Benachrichtigungen.",
   "01a419e11bbdf6df": "Maschine hinzufügen",
   "db97f5806fa2df30": "Gemeldeter Name",
-  "277c8eb540ebb206": ["Gemeldet: ", { "i": 1, "v": "v" }, " ", { "i": 2, "v": "v" }, ", H3 Code ", { "i": 3, "v": "v" }]
+  "277c8eb540ebb206": ["Gemeldet: ", { "i": 1, "v": "v" }, " ", { "i": 2, "v": "v" }, ", H3 Code ", { "i": 3, "v": "v" }],
+  "626c666259400d02": ["Kleine Anfrage. ", ["model"], " schafft das und verbraucht weniger von deinem Limit."],
+  "b0b6e8cd02c05188": ["Routinearbeit. ", ["model"], " schafft das und verbraucht weniger von deinem Limit."],
+  "2192ad222403d12e": ["Das sieht schwierig aus. ", ["model"], " passt besser dazu, liest aber zuerst diese Unterhaltung erneut."],
+  "cf54bce994ebae0b": ["Das sieht schwierig aus. ", ["model"], " passt besser dazu."],
+  "475336015696113d": "Mein Modell behalten",
+  "892619eb16b69867": "Besseres Modell vorschlagen",
+  "758bb96eeb965dba": "Modell Vorschlag empfehlen Haiku Sonnet Opus günstiger",
+  "5c87f7499f78c037": "Nennt beim Schreiben ein Claude-Modell, das besser zur Anfrage passt. Dein Modell bleibt, bis du darauf klickst. Verbraucht keine Tokens."
 }

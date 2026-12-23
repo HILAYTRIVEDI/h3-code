@@ -83,6 +83,14 @@ Quoted text and comments count toward the message length limit and are preserved
 
 On web and desktop, press `ArrowUp` in an empty composer to recall earlier prompts in the thread. Older prompts load as you reach them. Press `ArrowDown` to move forward. Recall restores prompt text along with thread and machine mentions. Editing a recalled prompt turns it into a normal draft.
 
+## Suggested model
+
+While you write to a Claude model, a line above the composer controls can name one that suits the request better. Your model stays unless you click **Use**, and a click changes only this thread, not the model new threads start with. Turn it off in **Settings → Chat → Suggest a better model**.
+
+- Small questions and edits suggest Haiku, routine additions suggest Sonnet, and hard work such as migrations or security audits suggests Opus. Most requests get no suggestion. Fable is never suggested because it costs twice as much as Opus.
+- A lighter model is suggested only before a thread's first message. Each model keeps its own cache, so a later change makes it read the whole conversation again.
+- It looks for English words on this device. It uses no tokens and sends nothing.
+
 ## Suggested next prompt
 
 After a turn completes, the empty composer shows a predicted next message (tab complete) for providers that support it. It is on by default. Turn it off in **Settings → Threads → Suggest next prompt** (web and desktop). Each environment keeps its own setting.

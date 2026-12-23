@@ -13604,5 +13604,13 @@
   "af82430ae1f4707a": "Wyświetl powiadomienie, gdy maszyna poprosi o dołączenie. Zamknięcie powiadomienia lub odrzucenie prośby wycisza nowe powiadomienia na 24 godziny.",
   "01a419e11bbdf6df": "Dodaj maszynę",
   "db97f5806fa2df30": "Zgłoszona nazwa",
-  "277c8eb540ebb206": ["Zgłoszone: ", { "i": 1, "v": "v" }, " ", { "i": 2, "v": "v" }, ", H3 Code ", { "i": 3, "v": "v" }]
+  "277c8eb540ebb206": ["Zgłoszone: ", { "i": 1, "v": "v" }, " ", { "i": 2, "v": "v" }, ", H3 Code ", { "i": 3, "v": "v" }],
+  "626c666259400d02": ["Mała prośba. ", ["model"], " sobie poradzi i zużyje mniej limitu."],
+  "b0b6e8cd02c05188": ["Rutynowa praca. ", ["model"], " sobie poradzi i zużyje mniej limitu."],
+  "2192ad222403d12e": ["To wygląda na trudne. ", ["model"], " nada się lepiej, ale najpierw ponownie przeczyta tę rozmowę."],
+  "cf54bce994ebae0b": ["To wygląda na trudne. ", ["model"], " nada się lepiej."],
+  "475336015696113d": "Zostaw mój model",
+  "892619eb16b69867": "Sugeruj lepszy model",
+  "758bb96eeb965dba": "model sugestia polecany haiku sonnet opus tańszy",
+  "5c87f7499f78c037": "Podczas pisania wskazuje model Claude lepiej dopasowany do prośby. Twój pozostaje, dopóki nie klikniesz. Nie zużywa tokenów."
 }

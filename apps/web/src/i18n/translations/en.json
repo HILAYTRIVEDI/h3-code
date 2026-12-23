@@ -12287,5 +12287,13 @@
   "af82430ae1f4707a": "Show a notification when a machine asks to join. Dismissing or rejecting a request silences new notifications for 24 hours.",
   "01a419e11bbdf6df": "Add machine",
   "db97f5806fa2df30": "Reported name",
-  "277c8eb540ebb206": ["Reported: ", { "i": 1, "v": "v" }, " ", { "i": 2, "v": "v" }, ", H3 Code", " ", { "i": 3, "v": "v" }]
+  "277c8eb540ebb206": ["Reported: ", { "i": 1, "v": "v" }, " ", { "i": 2, "v": "v" }, ", H3 Code", " ", { "i": 3, "v": "v" }],
+  "626c666259400d02": ["Small request. ", ["model"], " can do it and uses less of your limit."],
+  "b0b6e8cd02c05188": ["Routine work. ", ["model"], " can do it and uses less of your limit."],
+  "2192ad222403d12e": ["This looks hard. ", ["model"], " suits it better, but reads this conversation again first."],
+  "cf54bce994ebae0b": ["This looks hard. ", ["model"], " suits it better."],
+  "475336015696113d": "Keep my model",
+  "892619eb16b69867": "Suggest a better model",
+  "758bb96eeb965dba": "model suggestion recommend haiku sonnet opus cheaper",
+  "5c87f7499f78c037": "While you write, name a Claude model that suits the request better. Yours stays unless you click it. Uses no tokens."
 }

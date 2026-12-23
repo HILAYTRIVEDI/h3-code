@@ -593,6 +593,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.proactivePanelsEnabled !== DEFAULT_UNIFIED_SETTINGS.proactivePanelsEnabled
       ? [gt`Open subagents, pull requests, and changes panels proactively`]
       : []),
+    ...(settings.modelSuggestionsEnabled !== DEFAULT_UNIFIED_SETTINGS.modelSuggestionsEnabled
+      ? [gt`Suggest a better model`]
+      : []),
     ...(settings.showSkillsInSlashMenu !== DEFAULT_UNIFIED_SETTINGS.showSkillsInSlashMenu
       ? [gt`Show skills in slash menu`]
       : []),
@@ -748,6 +751,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       diffIgnoreWhitespace: DEFAULT_UNIFIED_SETTINGS.diffIgnoreWhitespace,
       diffLayout: DEFAULT_UNIFIED_SETTINGS.diffLayout,
       proactivePanelsEnabled: DEFAULT_UNIFIED_SETTINGS.proactivePanelsEnabled,
+      modelSuggestionsEnabled: DEFAULT_UNIFIED_SETTINGS.modelSuggestionsEnabled,
       showSkillsInSlashMenu: DEFAULT_UNIFIED_SETTINGS.showSkillsInSlashMenu,
       composerRichTextEnabled: DEFAULT_UNIFIED_SETTINGS.composerRichTextEnabled,
       sendShortcut: DEFAULT_UNIFIED_SETTINGS.sendShortcut,
@@ -1439,6 +1443,19 @@ export function ChatSettingsPanel() {
               checked={resizeImageAttachments}
               onCheckedChange={(checked) => setResizeImageAttachments(Boolean(checked))}
               aria-label={gt`Resize image attachments`}
+            />
+          }
+        />
+        <SettingsRow
+          {...setting("model-suggestions")}
+          description={gt`While you write, name a Claude model that suits the request better. Yours stays unless you click it. Uses no tokens.`}
+          control={
+            <Switch
+              checked={settings.modelSuggestionsEnabled}
+              onCheckedChange={(checked) =>
+                updateSettings({ modelSuggestionsEnabled: Boolean(checked) })
+              }
+              aria-label={gt`Suggest a better model`}
             />
           }
         />

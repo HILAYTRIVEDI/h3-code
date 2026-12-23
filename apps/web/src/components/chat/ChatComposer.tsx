@@ -135,6 +135,7 @@ import {
 import { DEFAULT_COMPOSER_PLACEHOLDER } from "../../composerPlaceholder";
 import { deriveComposerSendState, getAntigravitySendBlockReason } from "../ChatView.logic";
 import { threadHasStarted } from "../../lib/chatThreadActions";
+import { ModelSuggestionLine } from "../modelSuggestion/ModelSuggestionLine";
 import {
   dataTransferHasComposerMention,
   makeComposerMentionDragHandlers,
@@ -656,7 +657,7 @@ export interface ChatComposerProps {
   onProviderModelSelect: (
     instanceId: ProviderInstanceId,
     model: string,
-    options?: { focusComposer?: boolean },
+    options?: { focusComposer?: boolean; onlyThisThread?: boolean },
   ) => void;
   onOpenProviderSetup: (instanceId: ProviderInstanceId) => void;
   getModelDisabledReason: (instanceId: ProviderInstanceId, model: string) => string | null;
@@ -5434,6 +5435,23 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             <ComposerPromptLengthValidation
               message={providerInputSubmissionError?.message ?? composerSubmissionError}
             />
+
+            {settings.modelSuggestionsEnabled &&
+            questionAttachmentTarget === null &&
+            pendingUserInputs.length === 0 &&
+            // A message to a running agent goes to the model it runs on.
+            phase !== "running" ? (
+              <ModelSuggestionLine
+                key={attachmentTargetKey}
+                prompt={prompt}
+                selectedModel={selectedModel}
+                models={modelOptionsByInstance.get(selectedInstanceId) ?? []}
+                started={threadHasStarted(activeThread)}
+                onUse={(model) =>
+                  onProviderModelSelect(selectedInstanceId, model, { onlyThisThread: true })
+                }
+              />
+            ) : null}
 
             {isComposerCollapsedMobile &&
             speechInput.state.phase === "idle" &&
