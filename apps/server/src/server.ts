@@ -142,6 +142,7 @@ import * as GitManager from "./git/GitManager.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as Brain from "./brain/Brain.ts";
 import * as SessionStatus from "./brain/SessionStatus.ts";
+import * as ClashService from "./clash/ClashService.ts";
 import * as LimitPauseService from "./limits/LimitPauseService.ts";
 import * as Scheduler from "./scheduling/Scheduler.ts";
 import * as ProofService from "./proof/ProofService.ts";
@@ -844,6 +845,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
     Effect.gen(function* () {
       yield* (yield* ProofService.ProofService).start();
       yield* (yield* LimitPauseService.LimitPauseService).start();
+      yield* (yield* ClashService.ClashService).start();
     }),
   ),
   ProviderUsageLimitsIngestion.layer,
@@ -878,8 +880,9 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   ),
 ).pipe(
   Layer.provideMerge(
-    Layer.merge(
+    Layer.mergeAll(
       ProofService.layer,
+      ClashService.layer,
       LimitPauseService.layer.pipe(Layer.provide(Scheduler.layer)),
     ).pipe(
       Layer.provide(ProjectionStoreV2.layer),

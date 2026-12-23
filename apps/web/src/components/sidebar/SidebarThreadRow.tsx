@@ -1,4 +1,5 @@
 import { formatModelSlugName } from "@t3tools/shared/model";
+import { ClashMark } from "../clash/ClashMark";
 import { LimitPauseMark } from "../limits/LimitPauseMark";
 import { ProofMark } from "../proof/ProofMark";
 import { useSharedThreadPullRequestBadge } from "~/state/pullRequests";
@@ -2018,6 +2019,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             {hostPressureIcon}
             {multiline || !shows("terminals") ? null : terminalStatusIcon}
             {multiline || !shows("issues") ? null : issueBadge}
+            <ClashMark environmentId={thread.environmentId} threadId={thread.id} />
             <LimitPauseMark environmentId={thread.environmentId} threadId={thread.id} />
             <ProofMark environmentId={thread.environmentId} threadId={thread.id} />
             {/* With two accounts of one agent, the row says which one the session uses. */}

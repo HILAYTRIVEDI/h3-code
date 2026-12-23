@@ -16,6 +16,7 @@ import {
   OrchestratorOpenResult,
 } from "./brain.ts";
 import { LimitPauseActionInput, LimitPauseError, LimitPauseState } from "./limitPause.ts";
+import { SessionClashDismissInput, SessionClashState } from "./sessionClash.ts";
 import { ProofActionInput, ProofError, ProofState } from "./proof.ts";
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
@@ -738,6 +739,8 @@ export const WS_METHODS = {
   workflowsDeleteDefinition: "workflows.deleteDefinition",
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
+  sessionClashesSubscribe: "sessionClashes.subscribe",
+  sessionClashDismiss: "sessionClashes.dismiss",
   limitPausesSubscribe: "limitPauses.subscribe",
   limitPauseAction: "limitPauses.action",
   proofSubscribe: "proof.subscribe",
@@ -2755,6 +2758,18 @@ const WsScheduledTasksRotateWebhookTokenRpc = Rpc.make(
   },
 );
 
+const WsSessionClashesSubscribeRpc = Rpc.make(WS_METHODS.sessionClashesSubscribe, {
+  payload: Schema.Struct({}),
+  success: SessionClashState,
+  error: EnvironmentAuthorizationError,
+  stream: true,
+});
+const WsSessionClashDismissRpc = Rpc.make(WS_METHODS.sessionClashDismiss, {
+  payload: SessionClashDismissInput,
+  success: Schema.Struct({}),
+  error: EnvironmentAuthorizationError,
+});
+
 const limitPauseRpcError = Schema.Union([LimitPauseError, EnvironmentAuthorizationError]);
 const WsLimitPausesSubscribeRpc = Rpc.make(WS_METHODS.limitPausesSubscribe, {
   payload: Schema.Struct({}),
@@ -2992,6 +3007,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkflowsSaveDefinitionRpc,
   WsWorkflowsDeleteDefinitionRpc,
   WsScheduledTasksSubscribeRpc,
+  WsSessionClashesSubscribeRpc,
+  WsSessionClashDismissRpc,
   WsLimitPausesSubscribeRpc,
   WsLimitPauseActionRpc,
   WsProofSubscribeRpc,

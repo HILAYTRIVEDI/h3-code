@@ -133,6 +133,8 @@ const RPC_AGGREGATES = {
   [WS_METHODS.workflowsSaveDefinition]: "workflows",
   [WS_METHODS.workflowsDeleteDefinition]: "workflows",
   [WS_METHODS.scheduledTasksSubscribe]: "scheduledTasks",
+  [WS_METHODS.sessionClashesSubscribe]: "session-clashes",
+  [WS_METHODS.sessionClashDismiss]: "session-clashes",
   [WS_METHODS.limitPausesSubscribe]: "limit-pauses",
   [WS_METHODS.limitPauseAction]: "limit-pauses",
   [WS_METHODS.proofSubscribe]: "proof",

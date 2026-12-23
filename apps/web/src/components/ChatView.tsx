@@ -434,6 +434,7 @@ import { useProactivePanels } from "../hooks/useProactivePanels";
 import { useIncrementalTimelineEntries } from "../hooks/useIncrementalTimelineEntries";
 import { useRightPanelSurfaceClose } from "../hooks/useRightPanelSurfaceClose";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./chat/ComposerBannerStack";
+import { useClashBanner } from "./clash/useClashBanner";
 import { useLimitBanner } from "./limits/useLimitBanner";
 import { useProofBanner } from "./proof/useProofBanner";
 import { modelFallbackBannerItem } from "./chat/ComposerUsageLimits";
@@ -3197,6 +3198,10 @@ export default function ChatView(props: ChatViewProps) {
   const limitModel = composerModelSelectionApplies
     ? (composerSelectedModelSelection ?? activeThread?.modelSelection ?? null)
     : (activeThread?.modelSelection ?? null);
+  const clashBanner = useClashBanner({
+    environmentId: isServerThread ? environmentId : null,
+    threadId: isServerThread ? threadId : null,
+  });
   const limitBanner = useLimitBanner({
     environmentId: isServerThread ? environmentId : null,
     threadId: isServerThread ? threadId : null,
@@ -3212,6 +3217,7 @@ export default function ChatView(props: ChatViewProps) {
   });
   const composerBannerItems = (() => {
     const proofItems = [
+      ...(clashBanner === null ? [] : [clashBanner]),
       ...(limitBanner === null ? [] : [limitBanner]),
       ...(proofBanner === null ? [] : [proofBanner]),
     ];
