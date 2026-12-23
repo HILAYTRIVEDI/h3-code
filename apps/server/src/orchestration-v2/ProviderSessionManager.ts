@@ -60,7 +60,12 @@ import { ProviderWorkspaceMissingError } from "../provider/Errors.ts";
 import * as ProviderInstallationGate from "../provider/ProviderInstallationGate.ts";
 import * as PortScanner from "../preview/PortScanner.ts";
 import * as ProjectService from "../project/ProjectService.ts";
+import { BrainSpace, type ProjectId } from "@t3tools/contracts";
+import { formatThreadLink } from "@t3tools/shared/threadLinks";
+import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as Brain from "../brain/Brain.ts";
+import { describeSessions, isOverviewSession, type OverviewSession } from "../brain/overview.ts";
+import * as SessionStatus from "../brain/SessionStatus.ts";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import {
   EMPTY_MCP_PROVIDER_SESSION_TOOLS,
@@ -882,6 +887,68 @@ export const layerWithOptions = (
         };
       };
       const brain = yield* Effect.serviceOption(Brain.Brain);
+      const sessionStatus = yield* Effect.serviceOption(SessionStatus.SessionStatus);
+      const serverEnvironment = yield* Effect.serviceOption(
+        ServerEnvironment.ServerEnvironmentIdentity,
+      );
+      const sessionOverview = Effect.fn("ProviderSessionManagerV2.sessionOverview")(
+        function* (memory: Brain.Brain["Service"], space: BrainSpace) {
+          const now = yield* DateTime.now;
+          const { threads } = yield* projectionStore.getShellSnapshot({ location: "active" });
+          const environmentId = Option.isSome(serverEnvironment)
+            ? yield* serverEnvironment.value.getEnvironmentId
+            : undefined;
+          const orchestrators = new Set(
+            (yield* Effect.forEach(BrainSpace.literals, memory.orchestratorOf)).flatMap((id) =>
+              id === undefined ? [] : [id],
+            ),
+          );
+          const shells = threads.filter((shell) => isOverviewSession(shell, orchestrators));
+          const projectTitles = new Map<ProjectId, string>();
+          const sessions: Array<OverviewSession> = [];
+          let hiddenRunning = 0;
+          for (const shell of shells) {
+            // The account in use decides, as it does for every tool the orchestrator calls.
+            if ((yield* memory.spaceOf(shell.modelSelection.instanceId)) !== space) {
+              if (shell.activeRunId !== null) hiddenRunning += 1;
+              continue;
+            }
+            if (!projectTitles.has(shell.projectId)) {
+              const project = Option.isSome(projectService)
+                ? yield* projectService.value
+                    .getById(shell.projectId)
+                    .pipe(Effect.orElseSucceed(() => Option.none()))
+                : Option.none();
+              projectTitles.set(
+                shell.projectId,
+                Option.match(project, { onNone: () => "a project", onSome: ({ title }) => title }),
+              );
+            }
+            sessions.push({
+              shell,
+              project: projectTitles.get(shell.projectId)!,
+              link:
+                environmentId === undefined
+                  ? shell.id
+                  : formatThreadLink({ environmentId, threadId: shell.id }),
+              notes: Option.isSome(sessionStatus) ? yield* sessionStatus.value.of(shell.id) : [],
+            });
+          }
+          return describeSessions({
+            space,
+            now: DateTime.toEpochMillis(now),
+            sessions,
+            hiddenRunning,
+          });
+        },
+        Effect.catchCause((cause) =>
+          Effect.logWarning("could not read the sessions for the orchestrator", { cause }).pipe(
+            Effect.as(
+              "Live status could not be read for this message. Use `t3_thread_list` with `allProjects` instead.",
+            ),
+          ),
+        ),
+      );
       const brainSession = Effect.fn("ProviderSessionManagerV2.brainSession")(function* (
         threadId: ThreadId,
         providerInstanceId: ProviderInstanceId,
@@ -896,6 +963,9 @@ export const layerWithOptions = (
             orchestrator: role.orchestrates !== undefined,
             // An orchestrator moved to another side's account keeps its limits and gets no notes.
             index: role.space === space ? yield* brain.value.index(space) : [],
+            ...(role.orchestrates === space && role.space === space
+              ? { overview: sessionOverview(brain.value, space) }
+              : {}),
           },
         };
       });

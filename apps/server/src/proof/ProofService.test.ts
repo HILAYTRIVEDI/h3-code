@@ -18,6 +18,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
 
+import * as SessionStatus from "../brain/SessionStatus.ts";
 import * as ServerConfig from "../config.ts";
 import * as MilestoneHub from "../milestones/MilestoneHub.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
@@ -97,6 +98,7 @@ const scenario = <A>(
     ).pipe(Layer.provide(ProcessRunner.layer));
     const layer = ProofService.layer.pipe(
       Layer.provideMerge(MilestoneHub.layer),
+      Layer.provide(SessionStatus.layer),
       Layer.provide(layerStores),
       Layer.provide(layerRunner),
       Layer.provide(ServerSettings.layerTest({ projectSettingsFolded: false })),

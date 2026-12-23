@@ -551,6 +551,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("usage quota rate limit reset wake recover continue")],
   },
   {
+    id: "wrap-up-before-limit",
+    title: msg("Stop cleanly before a limit"),
+    to: "/settings/threads",
+    searchTerms: [msg("usage quota limit tokens low pause wrap up")],
+  },
+  {
     id: "auto-resume-limited-threads",
     title: msg("Resume after usage limits"),
     to: "/settings/threads",

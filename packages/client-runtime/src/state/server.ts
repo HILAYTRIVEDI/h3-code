@@ -1737,6 +1737,14 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:scheduled-tasks:live",
       tag: WS_METHODS.scheduledTasksSubscribe,
     }),
+    limitPauses: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:limit-pauses",
+      tag: WS_METHODS.limitPausesSubscribe,
+    }),
+    limitPauseAction: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:limit-pause-action",
+      tag: WS_METHODS.limitPauseAction,
+    }),
     proofs: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:proofs",
       tag: WS_METHODS.proofSubscribe,

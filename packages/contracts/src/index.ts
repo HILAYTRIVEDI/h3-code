@@ -6,6 +6,7 @@ export * from "./composerContextClipboard.ts";
 export * from "./background.ts";
 export * from "./brain.ts";
 export * from "./proof.ts";
+export * from "./limitPause.ts";
 export * from "./acpRegistry.ts";
 export * from "./auth.ts";
 export * from "./environment.ts";

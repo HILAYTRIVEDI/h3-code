@@ -59,6 +59,19 @@ t3 usage cost --since 2026-09-01 --until 2026-09-26
   - Pure API-key accounts generally do not report subscription limits.
 - **Mobile widget**: Add the **Subscription usage** widget on iOS or Android to monitor Codex and Claude quotas from your home screen.
 
+## When a limit gets close
+
+- **From 85%**, a session shows how much of its account's limit is used and when it resets.
+- **Near the end** (95% of a 5-hour limit, 99% of a weekly one), H3 Code asks running agents to finish
+  their step and stop, so no file is left half changed. The session shows **Paused** and continues by
+  itself after the reset. Use **Continue now** or **Don't continue** to decide otherwise.
+- **If the limit is hit anyway**, the session stops and resumes after the reset.
+- A session you start when the limit is already that close is left to use what remains.
+- H3 Code never moves a session to another account by itself.
+
+Change this in **Settings → Threads → Usage limits**. H3 Code must be running when the limit resets;
+otherwise sessions continue the next time you open it.
+
 ## Connect a CLIProxyAPI hub
 
 Open **Settings → Providers → Usage providers → Add hub**, choose the environment, and enter the hub URL and management key. Pools Codex, Claude, and Grok accounts under **Usage → Limits** (including Codex **Use reset**). Configure the provider's endpoint to the same URL if you want threads to display that hub's limits.

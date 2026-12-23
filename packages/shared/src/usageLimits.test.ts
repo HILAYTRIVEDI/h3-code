@@ -23,6 +23,8 @@ import {
   usageLimitDisplayPercent,
   resolveNewThreadModelSelection,
   unshownFailedHubAccounts,
+  fullestUsageWindow,
+  wrapUpUsageWindow,
 } from "./usageLimits.ts";
 
 const now = Date.parse("2026-09-03T12:00:00.000Z");
@@ -1320,5 +1322,62 @@ describe("sameUsageLimitCommandCoverage", () => {
     ];
     expect(sameUsageLimitCommandCoverage(withCodex, withCodexLater)).toBe(true);
     expect(sameUsageLimitCommandCoverage(withCodex, [{ ...base, accounts: [] }])).toBe(false);
+  });
+});
+
+describe("fullestUsageWindow", () => {
+  const now = Date.parse("2026-08-01T10:00:00.000Z");
+  const window = (id: string, kind: "session" | "weekly" | "monthly", usedPercent: number) => ({
+    id,
+    kind,
+    label: id,
+    usedPercent,
+    resetsAt: "2026-08-01T12:00:00.000Z",
+  });
+  const fullest = (windows: ReadonlyArray<ReturnType<typeof window>>, model: string, at = now) =>
+    fullestUsageWindow(
+      {
+        driver: ProviderDriverKind.make("claudeAgent"),
+        usageLimits: { checkedAt: "2026-08-01T10:00:00.000Z", windows },
+      },
+      at,
+      model,
+    )?.id;
+
+  it("picks the limit that stops the model first", () => {
+    const windows = [
+      window("five_hour", "session", 40),
+      window("seven_day", "weekly", 60),
+      window("seven_day_opus", "weekly", 90),
+      window("monthly_spend", "monthly", 100),
+    ];
+    expect(fullest(windows, "claude-haiku-5-5")).toBe("seven_day");
+    expect(fullest(windows, "claude-opus-5-6")).toBe("seven_day_opus");
+    expect(fullest(windows, "claude-haiku-5-5", now + 3 * 60 * 60_000)).toBeUndefined();
+  });
+
+  it("judges each limit by its own line, and waits for the last one that is past it", () => {
+    const wrap = (session: number, weekly: number) =>
+      wrapUpUsageWindow(
+        {
+          driver: ProviderDriverKind.make("claudeAgent"),
+          usageLimits: {
+            checkedAt: "2026-08-01T10:00:00.000Z",
+            windows: [
+              window("five_hour", "session", session),
+              {
+                ...window("seven_day", "weekly", weekly),
+                resetsAt: "2026-08-04T12:00:00.000Z",
+              },
+            ],
+          },
+        },
+        now,
+        "claude-haiku-5-5",
+      )?.id;
+    expect(wrap(94, 98)).toBeUndefined();
+    // The fuller weekly limit is not at its line yet, and must not hide the 5-hour one.
+    expect(wrap(96, 98)).toBe("five_hour");
+    expect(wrap(96, 99)).toBe("seven_day");
   });
 });

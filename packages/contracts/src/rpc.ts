@@ -15,6 +15,7 @@ import {
   OrchestratorOpenInput,
   OrchestratorOpenResult,
 } from "./brain.ts";
+import { LimitPauseActionInput, LimitPauseError, LimitPauseState } from "./limitPause.ts";
 import { ProofActionInput, ProofError, ProofState } from "./proof.ts";
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
@@ -737,6 +738,8 @@ export const WS_METHODS = {
   workflowsDeleteDefinition: "workflows.deleteDefinition",
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
+  limitPausesSubscribe: "limitPauses.subscribe",
+  limitPauseAction: "limitPauses.action",
   proofSubscribe: "proof.subscribe",
   proofAction: "proof.action",
   brainSubscribe: "brain.subscribe",
@@ -2752,6 +2755,19 @@ const WsScheduledTasksRotateWebhookTokenRpc = Rpc.make(
   },
 );
 
+const limitPauseRpcError = Schema.Union([LimitPauseError, EnvironmentAuthorizationError]);
+const WsLimitPausesSubscribeRpc = Rpc.make(WS_METHODS.limitPausesSubscribe, {
+  payload: Schema.Struct({}),
+  success: LimitPauseState,
+  error: limitPauseRpcError,
+  stream: true,
+});
+const WsLimitPauseActionRpc = Rpc.make(WS_METHODS.limitPauseAction, {
+  payload: LimitPauseActionInput,
+  success: Schema.Struct({}),
+  error: limitPauseRpcError,
+});
+
 const proofRpcError = Schema.Union([ProofError, EnvironmentAuthorizationError]);
 const WsProofSubscribeRpc = Rpc.make(WS_METHODS.proofSubscribe, {
   payload: Schema.Struct({}),
@@ -2976,6 +2992,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkflowsSaveDefinitionRpc,
   WsWorkflowsDeleteDefinitionRpc,
   WsScheduledTasksSubscribeRpc,
+  WsLimitPausesSubscribeRpc,
+  WsLimitPauseActionRpc,
   WsProofSubscribeRpc,
   WsProofActionRpc,
   WsBrainSubscribeRpc,

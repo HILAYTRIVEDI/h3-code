@@ -51,6 +51,44 @@ export function windowLimitsModel(
   return model !== null && scopeToken(model).includes(window.id.slice(SCOPED_WINDOW_PREFIX.length));
 }
 
+/**
+ * The limits that stop this model and have not reset yet. Extra spend is left out: it only continues
+ * work past a plan's own limits, which come first.
+ */
+function openUsageWindows(
+  provider: Pick<ServerProvider, "driver" | "usageLimits"> | undefined,
+  now: number,
+  model: string,
+) {
+  const windows = planUsageWindows(provider?.driver, provider?.usageLimits?.windows ?? []);
+  const hasPlanWindows = windows.some(({ kind }) => kind === "session" || kind === "weekly");
+  return windows.filter(
+    (window) =>
+      window.resetsAt !== undefined &&
+      Date.parse(window.resetsAt) > now &&
+      (!hasPlanWindows || window.kind === "session" || window.kind === "weekly") &&
+      (window.modelIds === undefined || window.modelIds.includes(model)) &&
+      (provider?.driver !== "claudeAgent" || windowLimitsModel(window, model)),
+  );
+}
+
+export function fullestUsageWindow(...args: Parameters<typeof openUsageWindows>) {
+  return openUsageWindows(...args).sort((a, b) => b.usedPercent - a.usedPercent)[0];
+}
+
+/** From here on the user is warned in the session. */
+export const LIMIT_WARNING_PERCENT = 85;
+/** One percent of a week is hours of work, so a weekly limit is used further than a 5-hour one. */
+export const limitWrapUpPercent = (window: Pick<ServerProviderUsageWindow, "kind">) =>
+  window.kind === "session" ? 95 : 99;
+
+/** The limit a running agent should stop for: past its own line, and the last of those to reset. */
+export function wrapUpUsageWindow(...args: Parameters<typeof openUsageWindows>) {
+  return openUsageWindows(...args)
+    .filter((window) => window.usedPercent >= limitWrapUpPercent(window))
+    .sort((a, b) => Date.parse(b.resetsAt!) - Date.parse(a.resetsAt!))[0];
+}
+
 export function exhaustedUsageWindow(
   provider: ServerProvider | undefined,
   now: number,

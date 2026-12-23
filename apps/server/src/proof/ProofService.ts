@@ -34,6 +34,7 @@ import type * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 
+import * as SessionStatus from "../brain/SessionStatus.ts";
 import * as ServerConfig from "../config.ts";
 import * as MilestoneHub from "../milestones/MilestoneHub.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
@@ -78,6 +79,7 @@ const make = Effect.gen(function* () {
   const threads = yield* ThreadManagement.ThreadManagementService;
   const projects = yield* ProjectService.ProjectService;
   const processRunner = yield* ProcessRunner.ProcessRunner;
+  const status = yield* SessionStatus.SessionStatus;
   const file = path.join(stateDir, "proofs.json");
   const signal = yield* PubSub.sliding<void>(1);
   const slots = yield* Semaphore.make(CONCURRENT);
@@ -106,6 +108,29 @@ const make = Effect.gen(function* () {
     Effect.provideService(HostProcess.Platform, platform),
     Effect.ignore({ log: true }),
   );
+  const tellStatus = Effect.flatMap(Ref.get(state), (proofs) =>
+    status.set(
+      "checks",
+      new Map(
+        [...proofs.values()].flatMap((proof) =>
+          proof.status === "stopped"
+            ? []
+            : [
+                [
+                  proof.threadId,
+                  proof.status === "failed"
+                    ? `checks failed: ${proof.checks
+                        .filter(({ status: check }) => check !== "passed")
+                        .map(({ name }) => name)
+                        .join(", ")}`
+                    : `checks ${proof.status}`,
+                ] as const,
+              ],
+        ),
+      ),
+    ),
+  );
+  yield* tellStatus;
   const put = Effect.fn("ProofService.put")(function* (proof: ThreadProof) {
     yield* Ref.update(state, (current) => {
       const next = new Map(current);
@@ -118,6 +143,7 @@ const make = Effect.gen(function* () {
       }
       return next;
     });
+    yield* tellStatus;
     yield* PubSub.publish(signal, undefined);
     if (proof.status !== "running") yield* save;
   });

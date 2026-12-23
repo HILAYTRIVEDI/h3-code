@@ -141,6 +141,9 @@ import * as ProcessRunner from "./processRunner.ts";
 import * as GitManager from "./git/GitManager.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as Brain from "./brain/Brain.ts";
+import * as SessionStatus from "./brain/SessionStatus.ts";
+import * as LimitPauseService from "./limits/LimitPauseService.ts";
+import * as Scheduler from "./scheduling/Scheduler.ts";
 import * as ProofService from "./proof/ProofService.ts";
 import * as HomeWidgets from "./homeWidgets.ts";
 import * as Keybindings from "./keybindings.ts";
@@ -840,6 +843,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   Layer.effectDiscard(
     Effect.gen(function* () {
       yield* (yield* ProofService.ProofService).start();
+      yield* (yield* LimitPauseService.LimitPauseService).start();
     }),
   ),
   ProviderUsageLimitsIngestion.layer,
@@ -874,7 +878,10 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   ),
 ).pipe(
   Layer.provideMerge(
-    ProofService.layer.pipe(
+    Layer.merge(
+      ProofService.layer,
+      LimitPauseService.layer.pipe(Layer.provide(Scheduler.layer)),
+    ).pipe(
       Layer.provide(ProjectionStoreV2.layer),
       Layer.provide(ProcessRunner.layer),
       Layer.provideMerge(layerOrchestrationApplication),
@@ -891,7 +898,9 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   Layer.provideMerge(SecretCheck.layer),
   Layer.provideMerge(SecretResolver.layer),
   // Above the settings it writes when a theme is applied.
-  Layer.provideMerge(Layer.mergeAll(EnvironmentTheme.layer, HomeWidgets.layer, Brain.layer)),
+  Layer.provideMerge(
+    Layer.mergeAll(EnvironmentTheme.layer, HomeWidgets.layer, Brain.layer, SessionStatus.layer),
+  ),
   Layer.provideMerge(layerServerSettings),
   Layer.provideMerge(layerSourceControlProviderRegistry),
   Layer.provideMerge(layerGit),

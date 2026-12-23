@@ -157,6 +157,7 @@ import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.t
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as Brain from "./brain/Brain.ts";
+import * as LimitPauseService from "./limits/LimitPauseService.ts";
 import * as ProofService from "./proof/ProofService.ts";
 import { makeOpenOrchestrator } from "./brain/openOrchestrator.ts";
 import * as HomeWidgets from "./homeWidgets.ts";
@@ -3330,6 +3331,7 @@ const layerWsRpc = (
         const homeWidgets = yield* HomeWidgets.HomeWidgetService;
         const brain = yield* Brain.Brain;
         const proofs = yield* ProofService.ProofService;
+        const limitPauses = yield* LimitPauseService.LimitPauseService;
         const openOrchestrator = yield* makeOpenOrchestrator;
         const workflows = yield* Workflows.Workflows;
         const workflowDefinitions = yield* WorkflowRuntime.WorkflowDefinitions;
@@ -3904,6 +3906,8 @@ const layerWsRpc = (
             Effect.annotateCurrentSpan({ "scheduled_task.id": input.id }).pipe(
               Effect.andThen(scheduledTasks.setEnabled(input)),
             ),
+          [WS_METHODS.limitPausesSubscribe]: () => limitPauses.changes,
+          [WS_METHODS.limitPauseAction]: (input) => limitPauses.act(input).pipe(Effect.as({})),
           [WS_METHODS.proofSubscribe]: () => proofs.changes,
           [WS_METHODS.proofAction]: (input) => proofs.act(input).pipe(Effect.as({})),
           [WS_METHODS.brainSubscribe]: () => brain.changes,

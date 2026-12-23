@@ -555,6 +555,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.sidebarAutoSettleOnMerge !== DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleOnMerge
       ? [gt`Auto-settle merged threads`]
       : []),
+    ...(settings.wrapUpBeforeLimit !== DEFAULT_UNIFIED_SETTINGS.wrapUpBeforeLimit
+      ? [gt`Stop cleanly before a limit`]
+      : []),
     ...(settings.autoResumeLimitedThreads !== DEFAULT_UNIFIED_SETTINGS.autoResumeLimitedThreads
       ? [gt`Resume after usage limits`]
       : []),
@@ -765,6 +768,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       sidebarAutoSettleKeepPullRequests: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleKeepPullRequests,
       sidebarAutoSettleOnMerge: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleOnMerge,
       autoResumeLimitedThreads: DEFAULT_UNIFIED_SETTINGS.autoResumeLimitedThreads,
+      wrapUpBeforeLimit: DEFAULT_UNIFIED_SETTINGS.wrapUpBeforeLimit,
       snoozeLimitedThreads: DEFAULT_UNIFIED_SETTINGS.snoozeLimitedThreads,
       snoozePresets: DEFAULT_UNIFIED_SETTINGS.snoozePresets,
       responseStreamingMode: DEFAULT_UNIFIED_SETTINGS.responseStreamingMode,
@@ -2276,6 +2280,20 @@ export function ThreadsSettingsPanel() {
                 updateSettings({ autoResumeLimitedThreads: Boolean(checked) })
               }
               aria-label={gt`Resume after usage limits`}
+            />
+          }
+        />
+        <SettingsRow
+          serverScoped
+          {...setting("wrap-up-before-limit")}
+          description={gt`Near a limit, ask running agents to finish their step and stop, so no file is left half changed. They continue after the reset.`}
+          settingKeys={["wrapUpBeforeLimit"]}
+          control={
+            <ScopedSwitch
+              settingKeys={["wrapUpBeforeLimit"]}
+              checked={settings.wrapUpBeforeLimit}
+              onCheckedChange={(checked) => updateSettings({ wrapUpBeforeLimit: Boolean(checked) })}
+              aria-label={gt`Stop cleanly before a limit`}
             />
           }
         />

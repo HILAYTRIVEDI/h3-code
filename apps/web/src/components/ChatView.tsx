@@ -434,6 +434,7 @@ import { useProactivePanels } from "../hooks/useProactivePanels";
 import { useIncrementalTimelineEntries } from "../hooks/useIncrementalTimelineEntries";
 import { useRightPanelSurfaceClose } from "../hooks/useRightPanelSurfaceClose";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./chat/ComposerBannerStack";
+import { useLimitBanner } from "./limits/useLimitBanner";
 import { useProofBanner } from "./proof/useProofBanner";
 import { modelFallbackBannerItem } from "./chat/ComposerUsageLimits";
 import { ComposerSurface } from "./chat/ComposerSurface";
@@ -3193,13 +3194,27 @@ export default function ChatView(props: ChatViewProps) {
     messages,
   );
   const threadHandoffBannerItem = useThreadHandoffBannerItem(activeThreadShell);
+  const limitModel = composerModelSelectionApplies
+    ? (composerSelectedModelSelection ?? activeThread?.modelSelection ?? null)
+    : (activeThread?.modelSelection ?? null);
+  const limitBanner = useLimitBanner({
+    environmentId: isServerThread ? environmentId : null,
+    threadId: isServerThread ? threadId : null,
+    provider: providerStatuses.find((provider) => provider.instanceId === limitModel?.instanceId),
+    model: limitModel?.model ?? null,
+    timestampFormat,
+    stopped: limitRecoveryBanner !== null,
+  });
   const proofBanner = useProofBanner({
     environmentId: isServerThread ? environmentId : null,
     threadId: isServerThread ? threadId : null,
     working: isWorking,
   });
   const composerBannerItems = (() => {
-    const proofItems = proofBanner === null ? [] : [proofBanner];
+    const proofItems = [
+      ...(limitBanner === null ? [] : [limitBanner]),
+      ...(proofBanner === null ? [] : [proofBanner]),
+    ];
     const handoffItems = threadHandoffBannerItem === null ? [] : [threadHandoffBannerItem];
     const fallbackSelection = draftFallback?.selection;
     const defaultSelection =

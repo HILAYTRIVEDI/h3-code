@@ -149,6 +149,8 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.serverReportClientActivity]: AuthOrchestrationReadScope,
   [WS_METHODS.serverReportClientError]: AuthOrchestrationReadScope,
   [WS_METHODS.scheduledTasksSubscribe]: AuthOrchestrationReadScope,
+  [WS_METHODS.limitPausesSubscribe]: AuthOrchestrationReadScope,
+  [WS_METHODS.limitPauseAction]: AuthOrchestrationOperateScope,
   [WS_METHODS.proofSubscribe]: AuthOrchestrationReadScope,
   // It runs the project's own commands, or messages the agent.
   [WS_METHODS.proofAction]: AuthOrchestrationOperateScope,

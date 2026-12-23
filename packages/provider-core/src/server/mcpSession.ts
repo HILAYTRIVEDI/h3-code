@@ -81,6 +81,8 @@ export interface McpProviderSessionConfig {
         /** The thread is that side's orchestrator, with its own tools and limits. */
         readonly orchestrator: boolean;
         readonly index: ReadonlyArray<string>;
+        /** An orchestrator's sessions as they are now, read again for each message. */
+        readonly overview?: Effect.Effect<string>;
       }
     | undefined;
   /** Recheck gateway routes before deciding whether a live process can serve this turn. */

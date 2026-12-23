@@ -9,6 +9,8 @@ orchestrator.
 Select **Work** or **Personal** next to **Orchestrator**. Each side has its own chat, which:
 
 - sees the sessions of its own side's accounts only, and the names of all projects;
+- gets the live status of every session on its side with each message you send: running, waiting for
+  you, paused, failed checks and recently finished;
 - plans first, and asks you to approve each session it starts, messages or stops;
 - has no file, shell or web tools of its own. The work happens in the sessions it starts;
 - starts sessions that ask before they act, unless the approval you give says otherwise.
