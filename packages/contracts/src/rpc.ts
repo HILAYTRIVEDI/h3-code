@@ -5,6 +5,16 @@ import {
   OrchestrationV2SearchThreadsInput,
   OrchestrationV2SearchThreadsResult,
 } from "./orchestrationV2.ts";
+import {
+  BrainDeleteInput,
+  BrainError,
+  BrainNote,
+  BrainSaveInput,
+  BrainSetAccountInput,
+  BrainState,
+  OrchestratorOpenInput,
+  OrchestratorOpenResult,
+} from "./brain.ts";
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
   AgentMcpServers,
@@ -726,6 +736,11 @@ export const WS_METHODS = {
   workflowsDeleteDefinition: "workflows.deleteDefinition",
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
+  brainSubscribe: "brain.subscribe",
+  brainSave: "brain.save",
+  brainDelete: "brain.delete",
+  brainSetAccount: "brain.setAccount",
+  orchestratorOpen: "brain.openOrchestrator",
   homeWidgetsSubscribe: "homeWidgets.subscribe",
   homeWidgetsDelete: "homeWidgets.delete",
   homeWidgetsApplyEdits: "homeWidgets.applyEdits",
@@ -2734,6 +2749,34 @@ const WsScheduledTasksRotateWebhookTokenRpc = Rpc.make(
   },
 );
 
+const brainRpcError = Schema.Union([BrainError, EnvironmentAuthorizationError]);
+const WsBrainSubscribeRpc = Rpc.make(WS_METHODS.brainSubscribe, {
+  payload: Schema.Struct({}),
+  success: BrainState,
+  error: brainRpcError,
+  stream: true,
+});
+const WsBrainSaveRpc = Rpc.make(WS_METHODS.brainSave, {
+  payload: BrainSaveInput,
+  success: BrainNote,
+  error: brainRpcError,
+});
+const WsBrainDeleteRpc = Rpc.make(WS_METHODS.brainDelete, {
+  payload: BrainDeleteInput,
+  success: Schema.Struct({}),
+  error: brainRpcError,
+});
+const WsBrainSetAccountRpc = Rpc.make(WS_METHODS.brainSetAccount, {
+  payload: BrainSetAccountInput,
+  success: Schema.Struct({}),
+  error: brainRpcError,
+});
+const WsOrchestratorOpenRpc = Rpc.make(WS_METHODS.orchestratorOpen, {
+  payload: OrchestratorOpenInput,
+  success: OrchestratorOpenResult,
+  error: brainRpcError,
+});
+
 const WsHomeWidgetsSubscribeRpc = Rpc.make(WS_METHODS.homeWidgetsSubscribe, {
   payload: HomeWidgetListInput,
   success: HomeWidgetListResult,
@@ -2917,6 +2960,11 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkflowsSaveDefinitionRpc,
   WsWorkflowsDeleteDefinitionRpc,
   WsScheduledTasksSubscribeRpc,
+  WsBrainSubscribeRpc,
+  WsBrainSaveRpc,
+  WsBrainDeleteRpc,
+  WsBrainSetAccountRpc,
+  WsOrchestratorOpenRpc,
   WsHomeWidgetsSubscribeRpc,
   WsHomeWidgetsDeleteRpc,
   WsHomeWidgetsApplyEditsRpc,

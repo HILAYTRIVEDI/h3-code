@@ -60,6 +60,7 @@ import { ProviderWorkspaceMissingError } from "../provider/Errors.ts";
 import * as ProviderInstallationGate from "../provider/ProviderInstallationGate.ts";
 import * as PortScanner from "../preview/PortScanner.ts";
 import * as ProjectService from "../project/ProjectService.ts";
+import * as Brain from "../brain/Brain.ts";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import {
   EMPTY_MCP_PROVIDER_SESSION_TOOLS,
@@ -880,6 +881,24 @@ export const layerWithOptions = (
           refreshGatewayTools,
         };
       };
+      const brain = yield* Effect.serviceOption(Brain.Brain);
+      const brainSession = Effect.fn("ProviderSessionManagerV2.brainSession")(function* (
+        threadId: ThreadId,
+        providerInstanceId: ProviderInstanceId,
+      ) {
+        if (Option.isNone(brain)) return {};
+        const role = yield* brain.value.roleOf({ threadId, providerInstanceId });
+        const space = role.space ?? role.orchestrates;
+        if (space === undefined) return { brain: undefined };
+        return {
+          brain: {
+            space,
+            orchestrator: role.orchestrates !== undefined,
+            // An orchestrator moved to another side's account keeps its limits and gets no notes.
+            index: role.space === space ? yield* brain.value.index(space) : [],
+          },
+        };
+      });
       /** Serialize prepares per thread so concurrent rotations cannot revoke each other's credentials. */
       const prepareMcpSession = (
         threadId: ThreadId,
@@ -919,6 +938,7 @@ export const layerWithOptions = (
               Effect.map((thread) => thread.lineage.relationshipToParent === "subagent"),
               Effect.orElseSucceed(() => false),
             );
+            const memory = yield* brainSession(threadId, providerInstanceId);
             const existing = yield* mcpSessions.read(threadId);
             if (existing !== undefined) {
               // Reserve before async validation so release cannot revoke between validation and reservation.
@@ -953,6 +973,7 @@ export const layerWithOptions = (
                 yield* Effect.gen(function* () {
                   yield* mcpSessions.set({
                     ...existing,
+                    ...memory,
                     mcpProject,
                     ...gatewayHooks(threadId, routedFingerprint),
                     tools: yield* routeThroughGateway(existing, tools, mcpGatewayEnabled),
@@ -987,6 +1008,7 @@ export const layerWithOptions = (
             });
             yield* mcpSessions.set({
               ...credential.config,
+              ...memory,
               subagent,
               mcpProject,
               ...gatewayHooks(threadId, routedFingerprint),

@@ -1737,6 +1737,26 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:scheduled-tasks:live",
       tag: WS_METHODS.scheduledTasksSubscribe,
     }),
+    brain: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:brain",
+      tag: WS_METHODS.brainSubscribe,
+    }),
+    brainSave: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:brain-save",
+      tag: WS_METHODS.brainSave,
+    }),
+    brainDelete: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:brain-delete",
+      tag: WS_METHODS.brainDelete,
+    }),
+    brainSetAccount: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:brain-set-account",
+      tag: WS_METHODS.brainSetAccount,
+    }),
+    openOrchestrator: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:open-orchestrator",
+      tag: WS_METHODS.orchestratorOpen,
+    }),
     homeWidgetsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:home-widgets:live",
       tag: WS_METHODS.homeWidgetsSubscribe,

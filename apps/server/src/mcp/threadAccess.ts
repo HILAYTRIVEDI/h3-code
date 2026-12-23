@@ -35,6 +35,7 @@ import * as PeerLinks from "../peer/PeerLinks.ts";
 import { resolveInteractionMode, resolveRuntimeMode } from "./delegatedTaskModes.ts";
 import { fencingLinkOrigin } from "./linkOrigin.ts";
 import * as McpInvocationContext from "./McpInvocationContext.ts";
+import { optionalRole } from "../brain/Brain.ts";
 
 const delegatedTaskPrefix = "thread:delegated-task:";
 
@@ -229,7 +230,11 @@ export const loadCaller = Effect.fn("mcp.loadCaller")(function* () {
     scope,
     threads,
     caller,
-    limits: { runtimeMode: caller.runtimeMode, interactionMode: caller.interactionMode },
+    // The user approves each call an orchestrator makes, so its own mode does not cap the target's.
+    limits:
+      (yield* optionalRole(scope.thread)).orchestrates === undefined
+        ? { runtimeMode: caller.runtimeMode, interactionMode: caller.interactionMode }
+        : { runtimeMode: "full-access", interactionMode: "default" },
   } satisfies Caller;
 });
 

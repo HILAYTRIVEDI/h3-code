@@ -28,6 +28,8 @@ export type T3McpToolSummaryAction =
   | "thread-fork"
   | "thread-merge"
   | "thread-search"
+  | "memory-search"
+  | "memory-suggest"
   | "thread-transfers"
   | "thread-organize"
   | "thread-update"
@@ -483,6 +485,11 @@ const T3_MCP_TOOL_DEFINITIONS = {
     "attachment-discard",
   ),
   t3_thread_send_attachments: tool(["Send", "Sending", "Sent", "attachments"], "attachment-send"),
+  memory_search: tool(["Search", "Searching", "Searched", "decision memory"], "memory-search"),
+  memory_suggest: tool(
+    ["Suggest", "Suggesting", "Suggested", "a decision to remember"],
+    "memory-suggest",
+  ),
   html_preview: tool(["Preview", "Previewing", "Previewed", "an HTML page"], "html-preview"),
   html_render: tool(["Render", "Rendering", "Rendered", "an HTML page"], "html-render"),
   send_to_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),

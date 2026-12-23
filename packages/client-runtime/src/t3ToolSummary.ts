@@ -1344,6 +1344,14 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "memory-search": {
+      label = resolve(done ? msg("Searched memory") : msg("Could not search memory"));
+      break;
+    }
+    case "memory-suggest": {
+      label = resolve(done ? msg("Suggested a note for memory") : msg("Could not suggest a note"));
+      break;
+    }
     case "thread-search": {
       const count = selected.length;
       label = done

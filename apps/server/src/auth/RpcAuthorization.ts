@@ -149,6 +149,12 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.serverReportClientActivity]: AuthOrchestrationReadScope,
   [WS_METHODS.serverReportClientError]: AuthOrchestrationReadScope,
   [WS_METHODS.scheduledTasksSubscribe]: AuthOrchestrationReadScope,
+  // The user's own notes, and which account reads them: only someone who manages the agents.
+  [WS_METHODS.brainSubscribe]: AuthProvidersManageScope,
+  [WS_METHODS.brainSave]: AuthProvidersManageScope,
+  [WS_METHODS.brainDelete]: AuthProvidersManageScope,
+  [WS_METHODS.brainSetAccount]: AuthProvidersManageScope,
+  [WS_METHODS.orchestratorOpen]: AuthProvidersManageScope,
   [WS_METHODS.homeWidgetsSubscribe]: AuthOrchestrationReadScope,
   [WS_METHODS.workflowsSubscribe]: AuthOrchestrationReadScope,
   [WS_METHODS.workflowsCounts]: AuthOrchestrationReadScope,

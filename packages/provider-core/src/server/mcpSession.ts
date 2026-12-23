@@ -1,4 +1,5 @@
 import type {
+  BrainSpace,
   ClaudePluginSwitches,
   EnvironmentId,
   OrchestrationV2AppThread,
@@ -73,6 +74,15 @@ export interface McpProviderSessionConfig {
   readonly agentDeviceEnvironment?: Readonly<Record<string, string>>;
   /** True while a delegated task this thread started will wake it with its result. */
   readonly hasPendingWake?: Effect.Effect<boolean>;
+  /** The side of the user's decision memory this session's account is on; absent when unlinked. */
+  readonly brain?:
+    | {
+        readonly space: BrainSpace;
+        /** The thread is that side's orchestrator, with its own tools and limits. */
+        readonly orchestrator: boolean;
+        readonly index: ReadonlyArray<string>;
+      }
+    | undefined;
   /** Recheck gateway routes before deciding whether a live process can serve this turn. */
   readonly refreshGatewayTools?: (
     thread: OrchestrationV2AppThread,

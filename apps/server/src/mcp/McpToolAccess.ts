@@ -34,6 +34,8 @@ import {
   callerLinkOrigin,
 } from "./linkOrigin.ts";
 import * as McpInvocationContext from "./McpInvocationContext.ts";
+import * as Brain from "../brain/Brain.ts";
+import { callerRole, guardOrchestrator } from "../brain/orchestratorGuard.ts";
 import { resolveInteractionMode, resolveRuntimeMode } from "./delegatedTaskModes.ts";
 import {
   assertBroadestAccess,
@@ -528,6 +530,22 @@ const routed = Effect.fn("McpToolAccess.routed")(function* <Tools extends Record
         });
         return forwarded === undefined ? result : yield* forwarded(params, target, result);
       });
+  }
+  // An orchestrator thread is held to its own tools and its own side's sessions, whatever it calls.
+  const brain = yield* Effect.serviceOption(Brain.Brain);
+  if (Option.isSome(brain)) {
+    for (const [name, handle] of Object.entries(handlers)) {
+      handlers[name] = (params: object) =>
+        Effect.flatMap(callerRole(brain.value), (role) =>
+          guardOrchestrator(
+            brain.value,
+            role,
+            name,
+            params,
+            handle as (params: object) => Effect.Effect<unknown, Tool.Failure<Tools[keyof Tools]>>,
+          ),
+        );
+    }
   }
   // The MCP result of a declared failure is its message, so its code is noted here for analytics.
   for (const [name, handle] of Object.entries(handlers)) {

@@ -156,6 +156,8 @@ import * as CheckpointStore from "./checkpointing/CheckpointStore.ts";
 import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.ts";
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
+import * as Brain from "./brain/Brain.ts";
+import { makeOpenOrchestrator } from "./brain/openOrchestrator.ts";
 import * as HomeWidgets from "./homeWidgets.ts";
 import * as Keybindings from "./keybindings.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";
@@ -3325,6 +3327,8 @@ const layerWsRpc = (
         const providerSessionManager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const scheduledTasks = yield* ScheduledTasks.ScheduledTaskService;
         const homeWidgets = yield* HomeWidgets.HomeWidgetService;
+        const brain = yield* Brain.Brain;
+        const openOrchestrator = yield* makeOpenOrchestrator;
         const workflows = yield* Workflows.Workflows;
         const workflowDefinitions = yield* WorkflowRuntime.WorkflowDefinitions;
         // The service's messages are built from its own attributes, so they are safe to send.
@@ -3898,6 +3902,12 @@ const layerWsRpc = (
             Effect.annotateCurrentSpan({ "scheduled_task.id": input.id }).pipe(
               Effect.andThen(scheduledTasks.setEnabled(input)),
             ),
+          [WS_METHODS.brainSubscribe]: () => brain.changes,
+          [WS_METHODS.brainSave]: (input) => brain.save(input),
+          [WS_METHODS.brainDelete]: ({ ids }) => brain.remove(ids).pipe(Effect.as({})),
+          [WS_METHODS.brainSetAccount]: ({ instanceId, space }) =>
+            brain.setAccount(instanceId, space).pipe(Effect.as({})),
+          [WS_METHODS.orchestratorOpen]: (input) => openOrchestrator(input),
           [WS_METHODS.homeWidgetsSubscribe]: (_input) => homeWidgets.subscribeList(),
           [WS_METHODS.homeWidgetsApplyEdits]: (input) =>
             Effect.annotateCurrentSpan({ "home_widget.id": input.id }).pipe(

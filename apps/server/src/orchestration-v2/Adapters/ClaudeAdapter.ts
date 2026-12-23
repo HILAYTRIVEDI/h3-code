@@ -230,6 +230,12 @@ import {
   readClaudeSettingsEnv,
 } from "../../provider/Drivers/ClaudeSkills.ts";
 import { ADD_ON_ENVIRONMENT, addOnDirectory } from "../../addOns/catalogue.ts";
+import { brainInstructions, type BrainSession } from "../../brain/instructions.ts";
+import {
+  describeOrchestratorRequest,
+  ORCHESTRATOR_ASK_TOOLS,
+  ORCHESTRATOR_FREE_TOOLS,
+} from "../../brain/orchestratorGuard.ts";
 import {
   compileClaudeModelSelection,
   type CompiledClaudeModelSelection,
@@ -2917,6 +2923,7 @@ export function makeClaudeQueryOptions(input: {
   /** The thread's T3 MCP session holds the `device` capability. */
   readonly deviceToolsAvailable?: boolean;
   readonly homeWidgetsAvailable?: boolean;
+  readonly brain?: BrainSession;
   readonly tools?: ClaudeAgentSdkQueryTools;
   readonly allowedTools?: ReadonlyArray<string>;
   readonly disallowedTools?: ReadonlyArray<string>;
@@ -3042,7 +3049,9 @@ export function makeClaudeQueryOptions(input: {
     ...(input.title === undefined ? {} : { title: input.title }),
     tools: claudeAgentSdkQueryToolsForSdk(selectedTools),
     permissionMode:
-      (launchArgPermissionMode as PermissionMode | null | undefined) ??
+      (input.brain?.orchestrator === true
+        ? "default"
+        : (launchArgPermissionMode as PermissionMode | null | undefined)) ??
       (launchArgSkipPermissions === null || launchArgSkipPermissions === "true"
         ? "bypassPermissions"
         : (input.permissionMode ?? "default")),
@@ -3095,7 +3104,8 @@ export function makeClaudeQueryOptions(input: {
           runtimePolicy: { cwd: input.cwd, workspace: input.workspace },
         }) +
           CLAUDE_BACKGROUND_MOVE_INSTRUCTIONS +
-          (input.mcpServers?.[CLAUDE_T3_MCP_SERVER] === undefined
+          (input.mcpServers?.[CLAUDE_T3_MCP_SERVER] === undefined ||
+          input.brain?.orchestrator === true
             ? ""
             : t3CodeOrchestrationInstructions({
                 widgetRouting: input.homeWidgetsAvailable === true,
@@ -3106,6 +3116,9 @@ export function makeClaudeQueryOptions(input: {
               (deviceInstructions
                 ? `\n${T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH}\n`
                 : "")),
+        ...(input.brain === undefined || input.mcpServers === undefined
+          ? []
+          : [brainInstructions(input.brain)]),
         ...launchAppendSystemPrompt,
       ].join("\n\n"),
     },
@@ -3242,9 +3255,12 @@ export function claudeMcpQueryOverrides(input: {
     return input.allowedTools === undefined ? {} : { allowedTools: input.allowedTools };
   }
   const tools = session.tools ?? McpProviderSession.EMPTY_MCP_PROVIDER_SESSION_TOOLS;
-  const mcpAllowedTools = input.readOnlySandbox
-    ? CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS
-    : [CLAUDE_T3_MCP_TOOL_WILDCARD];
+  const orchestrator = session.brain?.orchestrator === true;
+  const mcpAllowedTools = orchestrator
+    ? ORCHESTRATOR_FREE_TOOLS.map((tool) => `mcp__t3-code__${tool}`)
+    : input.readOnlySandbox
+      ? CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS
+      : [CLAUDE_T3_MCP_TOOL_WILDCARD];
   const switches = Object.entries(tools.claudePlugins?.[session.providerInstanceId] ?? {});
   const plugins = Object.fromEntries(switches.filter(([key]) => addOnIdOfPluginKey(key) === null));
   const addOnDirectories = switches.flatMap(([key, on]) => {
@@ -3268,7 +3284,7 @@ export function claudeMcpQueryOverrides(input: {
         timeout: CLAUDE_T3_MCP_TOOL_TIMEOUT_MS,
       },
     },
-    ...claudeToolSwitchSettings(tools, plugins),
+    ...claudeToolSwitchSettings(tools, plugins, orchestrator),
     ...(addOnDirectories.length === 0 ? {} : { pluginDirectories: addOnDirectories }),
   };
 }
@@ -3276,13 +3292,24 @@ export function claudeMcpQueryOverrides(input: {
 function claudeToolSwitchSettings(
   tools: McpProviderSession.McpProviderSessionTools,
   enabledPlugins: Readonly<Record<string, boolean>>,
+  orchestrator: boolean,
 ) {
   const switchesPlugins = Object.keys(enabledPlugins).length > 0;
   const serversOff = tools.disabledAgentMcpServers ?? [];
-  if (tools.disabledSkills.length === 0 && serversOff.length === 0 && !switchesPlugins) return {};
+  if (
+    tools.disabledSkills.length === 0 &&
+    serversOff.length === 0 &&
+    !switchesPlugins &&
+    !orchestrator
+  )
+    return {};
   return {
     sdkSettings: {
       ...(switchesPlugins ? { enabledPlugins } : {}),
+      // An ask rule outranks any allow rule in the user's own settings.
+      ...(orchestrator
+        ? { permissions: { ask: ORCHESTRATOR_ASK_TOOLS.map((tool) => `mcp__t3-code__${tool}`) } }
+        : {}),
       // The flag-settings layer outranks the user's and project's
       // settings files, so an "off" here hides the skill from both the
       // model and the slash menu whatever those files say.
@@ -4365,6 +4392,16 @@ export function claudeRuntimeQueryPolicyForRuntimePolicy(
   };
 }
 
+/**
+ * The orchestrator has no file, shell or web tools, and asks before it starts or changes a session
+ * whatever mode its thread shows.
+ */
+const CLAUDE_ORCHESTRATOR_QUERY_POLICY: ClaudeRuntimeQueryPolicy = {
+  permissionMode: "default",
+  tools: ["ToolSearch", "AskUserQuestion"],
+  installPermissionCallback: true,
+};
+
 // --settings travels to the SDK as options.settings, whose type only allows "disable".
 // Shapes the schema rejects keep their current pass-through; resolveBypassAvailability
 // already treats them as a bypass failure.
@@ -5192,6 +5229,11 @@ function withoutTrailingHighSurrogate(text: string): string {
 }
 
 function summarizeClaudeToolRequest(toolName: string, input: ClaudeNativeToolInput): string {
+  const orchestrated =
+    input.type === "record"
+      ? describeOrchestratorRequest(toolName.replace("mcp__t3-code__", ""), input.value)
+      : undefined;
+  if (orchestrated !== undefined) return orchestrated;
   const command = firstStringInputField(input, ["command", "cmd", "script"]);
   if (command !== undefined) {
     return `${toolName}: ${withoutTrailingHighSurrogate(command.slice(0, 400))}`;
@@ -7267,6 +7309,9 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
         const queryPolicyForTurn = Effect.fnUntraced(function* (
           turnInput: ProviderAdapter.ProviderAdapterTurnInput,
         ) {
+          if ((yield* mcpSessions.read(turnInput.threadId))?.brain?.orchestrator === true) {
+            return CLAUDE_ORCHESTRATOR_QUERY_POLICY;
+          }
           if (
             permissionModeForClaudeRuntimePolicy(turnInput.runtimePolicy) !== "bypassPermissions"
           ) {
@@ -16476,6 +16521,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               : { mcpServers: mcpOverrides.mcpServers }),
             browserToolsAvailable: mcpSession?.capabilities?.has("preview") === true,
             deviceToolsAvailable: mcpSession?.capabilities?.has("device") === true,
+            ...(mcpSession?.brain === undefined ? {} : { brain: mcpSession.brain }),
             homeWidgetsAvailable: Option.exists(
               yield* Effect.serviceOption(FeatureFlags.FeatureFlags),
               (flags) => flags.homeWidgets,
