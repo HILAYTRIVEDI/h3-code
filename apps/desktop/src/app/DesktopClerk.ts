@@ -1,4 +1,6 @@
 import { createClerkBridge } from "@clerk/electron";
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- open-file must be accepted before its handler returns, so the check is synchronous.
+import * as NodeFS from "node:fs";
 import * as NodeURL from "node:url";
 import { storage } from "@clerk/electron/storage";
 import * as Context from "effect/Context";
@@ -68,6 +70,7 @@ export class DesktopClerk extends Context.Service<
         reportFailure: Effect.Effect<void>,
       ) => Effect.Effect<void>;
       readonly awaitLanguageReady?: Effect.Effect<void>;
+      readonly openFolder?: (folder: string) => Effect.Effect<void>;
     }) => Effect.Effect<
       void,
       never,
@@ -99,6 +102,9 @@ export const desktopClerkFrontendApiHostname = resolveDesktopClerkFrontendApiHos
     ? undefined
     : __T3CODE_BUILD_CLERK_PUBLISHABLE_KEY__,
 );
+
+const isFolder = (path: string) =>
+  NodeFS.statSync(path, { throwIfNoEntry: false })?.isDirectory() ?? false;
 
 const decodeLaunchInstanceMetadata = Schema.decodeUnknownOption(
   Schema.Struct({
@@ -174,7 +180,8 @@ export const make = Effect.gen(function* () {
     pendingOpenFiles.push(file);
   };
   yield* electronApp.on("open-file", (event: { preventDefault: () => void }, file: string) => {
-    if (!DesktopWebLinks.isWebPageFile(file)) return;
+    // macOS sends a folder dropped on the app's icon the same way.
+    if (!DesktopWebLinks.isWebPageFile(file) && !isFolder(file)) return;
     event.preventDefault();
     handleOpenFile(file);
   });
@@ -347,6 +354,10 @@ export const make = Effect.gen(function* () {
         openAppLink(url);
       for (const url of pendingOpenUrls.splice(0)) handleOpenUrl(url);
       handleOpenFile = (file) => {
+        if (isFolder(file)) {
+          if (options?.openFolder) void runPromise(options.openFolder(file));
+          return;
+        }
         void runPromise(webLinks.receive(NodeURL.pathToFileURL(file).href));
       };
       for (const file of pendingOpenFiles.splice(0)) handleOpenFile(file);

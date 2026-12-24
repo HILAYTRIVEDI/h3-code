@@ -10,6 +10,7 @@ import * as NodeTimersPromises from "node:timers/promises";
 
 import {
   DESKTOP_APP_ACTIVATION_PROTOCOL_VERSION,
+  DesktopAppActivationPlatform,
   DesktopAppActivationRequest,
   type DesktopAppActivationResponse,
 } from "@t3tools/contracts";
@@ -19,6 +20,7 @@ import {
 } from "@t3tools/shared/desktopAppControl";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
+import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -37,6 +39,9 @@ import { makeComponentLogger } from "./DesktopObservability.ts";
 
 const MAX_REQUEST_BYTES = 64 * 1024;
 const REQUEST_TIMEOUT_MS = 15_000;
+/** Dropping a folder can start the app, which then loads and connects before it can open it. */
+const DROPPED_FOLDER_TIMEOUT_MS = 90_000;
+const isActivationPlatform = Schema.is(DesktopAppActivationPlatform);
 const isDesktopAppActivationRequest = Schema.is(DesktopAppActivationRequest);
 
 export class DesktopAppActivationStartError extends Schema.TaggedError<DesktopAppActivationStartError>()(
@@ -308,6 +313,8 @@ export class DesktopAppActivation extends Context.Service<
   DesktopAppActivation,
   {
     readonly start: Effect.Effect<void, DesktopAppActivationStartError, Scope.Scope>;
+    /** Opens a folder as `t3 <dir>` does. */
+    readonly openWorkspace: (folder: string) => Effect.Effect<DesktopAppActivationResponse>;
     readonly setRendererReady: (ready: boolean) => Effect.Effect<void>;
     readonly complete: (response: DesktopAppActivationResponse) => Effect.Effect<void>;
   }
@@ -344,6 +351,8 @@ export const make = Effect.gen(function* () {
     },
   });
 
+  const started = yield* Deferred.make<void>();
+
   const clearRegisteredRenderer = () => {
     detachRendererListeners?.();
     detachRendererListeners = null;
@@ -375,7 +384,28 @@ export const make = Effect.gen(function* () {
           ),
           Effect.ensuring(Effect.sync(() => broker.close())),
         ),
-    ).pipe(Effect.asVoid),
+    ).pipe(Effect.andThen(Deferred.succeed(started, undefined)), Effect.asVoid),
+    openWorkspace: Effect.fn("DesktopAppActivation.openWorkspace")(function* (folder) {
+      const requestId = NodeCrypto.randomUUID();
+      const platform = desktopEnvironment.platform;
+      if (!isActivationPlatform(platform)) {
+        return invalidResponse(requestId, "H3 Code cannot open folders on this platform.");
+      }
+      // A folder can arrive before the first window exists.
+      yield* Deferred.await(started);
+      return yield* Effect.promise(() =>
+        broker.request(
+          {
+            version: DESKTOP_APP_ACTIVATION_PROTOCOL_VERSION,
+            requestId,
+            type: "open-workspace",
+            workspaceRoot: folder,
+            platform,
+          },
+          DROPPED_FOLDER_TIMEOUT_MS,
+        ),
+      );
+    }),
     setRendererReady: Effect.fn("DesktopAppActivation.setRendererReady")(function* (ready) {
       if (!ready) {
         clearRegisteredRenderer();

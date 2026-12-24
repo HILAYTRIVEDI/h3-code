@@ -303,13 +303,24 @@ describe("DesktopClerk", () => {
       listeners.get("second-instance")?.({}, ["t3", second]);
       listeners.get("open-url")?.({ preventDefault: () => undefined }, launchPair);
       listeners.get("open-file")?.({ preventDefault: () => undefined }, "/tmp/page.html");
+      listeners.get("open-file")?.({ preventDefault: () => undefined }, import.meta.dirname);
+      const ignored = vi.fn();
+      listeners.get("open-file")?.({ preventDefault: ignored }, import.meta.filename);
+      assert.equal(ignored.mock.calls.length, 0);
       assert.deepEqual(received, []);
 
-      yield* clerk.configure();
+      const folders: string[] = [];
+      yield* clerk.configure({
+        openFolder: (folder) =>
+          Effect.sync(() => {
+            folders.push(folder);
+          }),
+      });
       listeners.get("second-instance")!({}, ["t3", later]);
       yield* Effect.promise(() => delivered.promise);
 
       assert.deepEqual(received, [launchPair, "file:///tmp/page.html", first, second, later]);
+      assert.deepEqual(folders, [import.meta.dirname]);
     }).pipe(
       Effect.scoped,
       Effect.provide(layerDesktopClerk(true, [], "darwin", undefined, undefined, listeners)),

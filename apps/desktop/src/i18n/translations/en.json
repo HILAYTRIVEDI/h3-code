@@ -1,6 +1,7 @@
 {
   "28ad3a955a68c698": "H3 Code failed to start",
   "eb7a98801da6a8d7": "This T3 home is unavailable",
+  "c250b46a13a4f689": ["Could not open \"", ["folder"], "\""],
   "a296e790f9a214aa": ["Switch to ", ["requestedApp"], "?"],
   "0ce4afa127b42905": ["Switching will close ", ["runningApp"], ". Commands in local terminals will stop, and running agents may be interrupted."],
   "ca6445ddae9080f7": ["Switch to ", ["requestedApp"]],

@@ -13,6 +13,10 @@ H3 Code is a private fork of [T3 Code](https://github.com/pingdotgg/t3code) (MIT
 | Development preview, when used | `~/.h3-dev`                                        |
 | T3 Code                        | `~/.t3`, never touched by H3 Code                  |
 
+## Open a folder as a project
+
+Drop a folder on the H3 Code icon in the Dock or Finder, drop it on the sidebar, or run `~/.h3/bin/t3 <folder>`. A folder that is already a project opens again instead of being added twice.
+
 ## Set up the tools again
 
 Building needs tools that are not kept installed. `~/Developer/h3code-toolchain` holds `env.sh`, the pinned pnpm version, the logo files and the prebuilt helper.

@@ -368,6 +368,8 @@ const startup = Effect.gen(function* () {
   const lifecycle = yield* DesktopLifecycle.DesktopLifecycle;
   const linuxUrlHandler = yield* DesktopLinuxUrlHandler.DesktopLinuxUrlHandler;
   const clerk = yield* DesktopClerk.DesktopClerk;
+  const appActivation = yield* DesktopAppActivation.DesktopAppActivation;
+  const electronDialog = yield* ElectronDialog.ElectronDialog;
   const shellEnvironment = yield* DesktopShellEnvironment.DesktopShellEnvironment;
   const desktopSettings = yield* DesktopAppSettings.DesktopAppSettings;
   const preReadyElectronOptions = yield* DesktopPreReadyPlatform.DesktopPreReadyElectronOptions;
@@ -426,6 +428,11 @@ const startup = Effect.gen(function* () {
         .relaunch(reason, { execPath, reportFailure })
         .pipe(Effect.provideContext(lifecycleContext)),
     awaitLanguageReady: Deferred.await(languageReady),
+    openFolder: Effect.fn("desktop.app.openFolder")(function* (folder) {
+      const response = yield* appActivation.openWorkspace(folder);
+      if (response.ok) return;
+      yield* electronDialog.showErrorBox(m(msg`Could not open "${{ folder }}"`), response.message);
+    }),
   });
 
   yield* electronApp.whenReady.pipe(

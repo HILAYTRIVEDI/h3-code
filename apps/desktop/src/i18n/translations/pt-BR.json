@@ -1,6 +1,7 @@
 {
   "28ad3a955a68c698": "O H3 Code não conseguiu iniciar",
   "eb7a98801da6a8d7": "Este T3 home não está disponível",
+  "c250b46a13a4f689": ["Não foi possível abrir \"", ["folder"], "\""],
   "a296e790f9a214aa": ["Mudar para ", ["requestedApp"], "?"],
   "0ce4afa127b42905": ["Ao mudar, ", ["runningApp"], " será fechado. Os comandos nos terminais locais vão parar, e os agentes em execução podem ser interrompidos."],
   "ca6445ddae9080f7": ["Mudar para ", ["requestedApp"]],

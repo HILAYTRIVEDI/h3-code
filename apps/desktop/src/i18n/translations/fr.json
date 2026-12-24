@@ -1,6 +1,7 @@
 {
   "28ad3a955a68c698": "Échec du démarrage de H3 Code",
   "eb7a98801da6a8d7": "Ce home T3 n’est pas disponible",
+  "c250b46a13a4f689": ["Impossible d'ouvrir « ", ["folder"], " »"],
   "a296e790f9a214aa": ["Passer à ", ["requestedApp"], " ?"],
   "0ce4afa127b42905": ["Le changement fermera ", ["runningApp"], ". Les commandes des terminaux locaux s’arrêteront et les agents en cours d’exécution pourraient être interrompus."],
   "ca6445ddae9080f7": ["Passer à ", ["requestedApp"]],
