@@ -1,5 +1,5 @@
 import { useGT } from "gt-react";
-import { ArrowLeftRightIcon, XIcon } from "lucide-react";
+import { ArrowLeftRightIcon, CheckIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
 import type { AppModelOption } from "../../modelSelection";
@@ -7,7 +7,7 @@ import { useDebouncedValue } from "../../state/queries";
 import { Button } from "../ui/button";
 import { suggestModel } from "./suggestModel";
 
-/** Names a better model for the request being written. Nothing changes until it is clicked. */
+/** Says which model suits the request being written. Nothing changes until a suggestion is clicked. */
 export function ModelSuggestionLine(props: {
   readonly prompt: string;
   readonly selectedModel: string;
@@ -23,30 +23,48 @@ export function ModelSuggestionLine(props: {
   // A dismissal lasts for one request.
   if (empty && dismissed) setDismissed(false);
   if (empty || dismissed) return null;
-  const suggestion = suggestModel({ prompt, selectedModel, models, started });
-  if (suggestion === null) return null;
-  const model = suggestion.model.shortName ?? suggestion.model.name;
+  const advice = suggestModel({ prompt, selectedModel, models, started });
+  if (advice === null) return null;
+  const model = advice.model.shortName ?? advice.model.name;
+  if (advice.verdict !== "switch") {
+    return (
+      <div
+        role="status"
+        data-model-advice={advice.verdict}
+        className="flex min-w-0 items-center gap-2 px-3 pb-1.5 text-muted-foreground text-xs"
+      >
+        <CheckIcon aria-hidden className="size-3.5 shrink-0" />
+        <span>
+          {advice.verdict === "fits"
+            ? gt`${{ model }} suits this request.`
+            : gt`${{ model }} is fine here. Changing now would read this conversation again.`}
+        </span>
+      </div>
+    );
+  }
   return (
     <div
       role="status"
-      data-model-suggestion={suggestion.model.slug}
+      data-model-suggestion={advice.model.slug}
       className="flex min-w-0 items-center gap-2 px-3 pb-1.5 text-muted-foreground text-xs"
     >
       <ArrowLeftRightIcon aria-hidden className="size-3.5 shrink-0" />
       <span className="min-w-0 flex-1">
-        {suggestion.kind === "small"
+        {advice.kind === "small"
           ? gt`Small request. ${{ model }} can do it and uses less of your limit.`
-          : suggestion.kind === "routine"
+          : advice.kind === "routine"
             ? gt`Routine work. ${{ model }} can do it and uses less of your limit.`
-            : started
-              ? gt`This looks hard. ${{ model }} suits it better, but reads this conversation again first.`
-              : gt`This looks hard. ${{ model }} suits it better.`}
+            : advice.kind === "normal"
+              ? gt`Everyday work. ${{ model }} suits it better.`
+              : started
+                ? gt`This looks hard. ${{ model }} suits it better, but reads this conversation again first.`
+                : gt`This looks hard. ${{ model }} suits it better.`}
       </span>
       <Button
         type="button"
         size="xs"
         variant="outline"
-        onClick={() => props.onUse(suggestion.model.slug)}
+        onClick={() => props.onUse(advice.model.slug)}
       >
         {gt`Use ${{ model }}`}
       </Button>

@@ -85,11 +85,11 @@ On web and desktop, press `ArrowUp` in an empty composer to recall earlier promp
 
 ## Suggested model
 
-While you write to a Claude model, a line above the composer controls can name one that suits the request better. Your model stays unless you click **Use**, and a click changes only this thread, not the model new threads start with. Turn it off in **Settings → Chat → Suggest a better model**.
+While you write to a Claude model, a line above the composer controls says whether your model suits the request, or names one that suits it better. Your model stays unless you click **Use**, and a click changes only this thread, not the model new threads start with. Turn it off in **Settings → Chat → Suggest a better model**.
 
-- Small questions and edits suggest Haiku, routine additions suggest Sonnet, and hard work such as migrations or security audits suggests Opus. Most requests get no suggestion. Fable is never suggested because it costs twice as much as Opus.
-- A lighter model is suggested only before a thread's first message. Each model keeps its own cache, so a later change makes it read the whole conversation again.
-- It looks for English words on this device. It uses no tokens and sends nothing.
+- Small questions and edits suit Haiku, routine additions Sonnet, everyday work Sonnet or Opus, and hard work such as migrations or security audits Opus. Fable is never suggested because it costs twice as much as Opus.
+- After a thread's first message, only hard work suggests another model. Each model keeps its own cache, so a later change makes it read the whole conversation again.
+- It appears from the third word on, for Claude models. It looks for English words on this device, uses no tokens and sends nothing.
 
 ## Suggested next prompt
 

@@ -4,8 +4,16 @@ import type { AppModelOption } from "../../modelSelection";
 const TIERS = ["haiku", "sonnet", "opus", "fable"] as const;
 type Tier = (typeof TIERS)[number];
 
-export type RequestKind = "small" | "routine" | "hard";
-const TIER_FOR: Record<RequestKind, Tier> = { small: "haiku", routine: "sonnet", hard: "opus" };
+export type RequestKind = "small" | "routine" | "normal" | "hard";
+/** The lightest and the strongest family that suit each kind. */
+const SUITS: Record<RequestKind, readonly [Tier, Tier]> = {
+  small: ["haiku", "haiku"],
+  routine: ["haiku", "sonnet"],
+  normal: ["sonnet", "opus"],
+  hard: ["opus", "fable"],
+};
+/** "Continue" or "yes please" says nothing about the work. */
+const MIN_WORDS = 3;
 
 /** The ask comes first; what follows is often pasted text with words of its own. */
 const ASK_WORDS = 60;
@@ -24,7 +32,7 @@ const MORE_THAN_ONE = /\b(add|set ?up|then|also)\b/i;
 const ROUTINE =
   /\b((write|add|update) (some |more |the |a |an )?(unit )?(tests?|docs?|documentation|readme|comments?|changelog|button|icon|link|field|column|label|tooltip|placeholder)|(change|update|adjust|fix) (the |this )?(colou?rs?|padding|margin|spacing|font|text|copy|wording|alignment)|bump|lint(er|ing)?|format (the|this|these))\b/i;
 
-/** What a request asks for, or null when its wording gives no clear sign. */
+/** What a request asks for, `normal` without a clear sign, or null when there is nothing to judge. */
 export function classifyRequest(prompt: string): RequestKind | null {
   const text = prompt.trim();
   // Commands do what they do whatever the words after them say.
@@ -32,10 +40,11 @@ export function classifyRequest(prompt: string): RequestKind | null {
   const split = text.split(/\s+/);
   const words = split.length;
   if (HARD.test(split.slice(0, ASK_WORDS).join(" "))) return "hard";
-  if (NOT_LIGHT.test(text)) return null;
+  if (words < MIN_WORDS) return null;
+  if (NOT_LIGHT.test(text)) return "normal";
   if (words <= SMALL_WORDS && SMALL.test(text) && !MORE_THAN_ONE.test(text)) return "small";
   if (words <= ROUTINE_WORDS && ROUTINE.test(text)) return "routine";
-  return null;
+  return "normal";
 }
 
 function parseClaudeModel(slug: string) {
@@ -47,9 +56,19 @@ function parseClaudeModel(slug: string) {
   };
 }
 
+export interface ModelAdvice {
+  readonly kind: RequestKind;
+  /**
+   * `switch`: `model` is a better one. `fits`: `model` is the selected one and suits the request.
+   * `stay`: another would do, but changing now costs more than it saves.
+   */
+  readonly verdict: "switch" | "fits" | "stay";
+  readonly model: AppModelOption;
+}
+
 /**
- * A better model for this request among those the same account offers, or null to stay. It works from
- * the words alone, on this device.
+ * Which model suits this request, among those the same account offers. It works from the words alone,
+ * on this device. Null for other providers' models and for text too short to judge.
  */
 export function suggestModel(input: {
   readonly prompt: string;
@@ -57,19 +76,21 @@ export function suggestModel(input: {
   readonly models: ReadonlyArray<AppModelOption>;
   /** Each model keeps its own cache, so changing it later rereads the whole conversation. */
   readonly started: boolean;
-}): { readonly kind: RequestKind; readonly model: AppModelOption } | null {
+}): ModelAdvice | null {
   const current = parseClaudeModel(input.selectedModel);
-  if (current === null) return null;
+  const selected = input.models.find((model) => model.slug === input.selectedModel);
   const kind = classifyRequest(input.prompt);
-  if (kind === null) return null;
-  const tier = TIERS.indexOf(TIER_FOR[kind]);
-  const helps = kind === "hard" ? current.tier < tier : current.tier > tier && !input.started;
-  if (!helps) return null;
+  if (current === null || selected === undefined || kind === null) return null;
+  const [lightest, strongest] = SUITS[kind].map((tier) => TIERS.indexOf(tier)) as [number, number];
+  const keep = (verdict: "fits" | "stay"): ModelAdvice => ({ kind, verdict, model: selected });
+  if (current.tier >= lightest && current.tier <= strongest) return keep("fits");
+  if (input.started && kind !== "hard") return keep("stay");
+  const tier = current.tier < lightest ? lightest : strongest;
   let best: { readonly model: AppModelOption; readonly version: number } | null = null;
   for (const model of input.models) {
     const parsed = model.isCustom || model.isUnavailable ? null : parseClaudeModel(model.slug);
     if (parsed?.tier !== tier || (best !== null && best.version >= parsed.version)) continue;
     best = { model, version: parsed.version };
   }
-  return best === null ? null : { kind, model: best.model };
+  return best === null ? keep("fits") : { kind, verdict: "switch", model: best.model };
 }
