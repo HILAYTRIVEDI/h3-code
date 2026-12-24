@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en" data-theme="petrol">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H3 Code: your agents say they're done, H3 Code checks</title>
+<meta name="description" content="A free Mac app that runs several coding agents side by side, tests their work when they finish, and stops them cleanly before your usage limit does.">
+<meta property="og:title" content="Your agents say they're done. H3 Code checks.">
+<meta property="og:description" content="A free Mac app for running several coding agents side by side. An unofficial fork of T3 Code.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hilaytrivedi.github.io/h3-code/">
+<meta property="og:image" content="https://hilaytrivedi.github.io/h3-code/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="preload" href="funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Funnel Display"; src: url(funnel-display.woff2) format("woff2"); font-weight: 300 800; font-display: swap; }
+
+/* The app's own themes. The page wears whichever one is picked. */
+:root { --ink: #05282a; --edge: var(--ink); }
+[data-theme="petrol"]      { --bg: #032b2d; --card: #05393a; --text: #f4f6ee; --soft: #a9d3cc; --main: #f7df3e; --on-main: #05282a; --edge: #f7df3e; color-scheme: dark; }
+[data-theme="pitch-black"] { --bg: #000000; --card: #141414; --text: #f4f6ee; --soft: #a3a3a3; --main: #ff5b3a; --on-main: #05282a; --edge: #ff5b3a; color-scheme: dark; }
+[data-theme="ink"]         { --bg: #070d0e; --card: #132224; --text: #f4f6ee; --soft: #a9d3cc; --main: #8fd8ff; --on-main: #05282a; --edge: #8fd8ff; color-scheme: dark; }
+[data-theme="porcelain"]   { --bg: #f4f6ee; --card: #ffffff; --text: #05282a; --soft: #3f5f60; --main: #0b5a57; --on-main: #f4f6ee; --edge: #0b5a57; color-scheme: light; }
+[data-theme="lemon-paper"] { --bg: #fdf8d6; --card: #ffffff; --text: #05282a; --soft: #4d5a3a; --main: #05282a; --on-main: #f7df3e; --edge: #05282a; color-scheme: light; }
+[data-theme="coral-paper"] { --bg: #fff1ec; --card: #ffffff; --text: #05282a; --soft: #6b4a43; --main: #ff5b3a; --on-main: #05282a; --edge: #ff5b3a; color-scheme: light; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 450 1.125rem/1.55 "Funnel Display", ui-sans-serif, system-ui, sans-serif; transition: background-color .35s, color .35s; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .08em; }
+:focus-visible { outline: 3px solid var(--main); outline-offset: 4px; border-radius: 6px; }
+.page { max-width: 76rem; margin-inline: auto; padding-inline: clamp(1.25rem, 5vw, 4rem); }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; }
+h1, h2 { font-weight: 800; letter-spacing: -.03em; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 4.6vw, 3.5rem); line-height: 1.02; }
+h3 { font-size: 1.375rem; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.soft { color: var(--soft); }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; }
+.brand { display: flex; align-items: center; gap: .7rem; font-weight: 700; font-size: 1.25rem; text-decoration: none; }
+.brand img { width: 3.25rem; height: 3.25rem; }
+.top nav { display: flex; gap: 1.5rem; font-size: 1rem; }
+
+.hero { padding-block: clamp(1.5rem, 3.5vw, 3rem) 2rem; }
+.hero h1 { font-size: clamp(2.6rem, 8.6vw, 7rem); line-height: .94; letter-spacing: -.045em; max-width: 14ch; }
+.lede { display: grid; grid-template-columns: minmax(0, 34rem) auto; align-items: end; justify-content: space-between; gap: 2rem 3rem; margin-top: clamp(1.75rem, 4vw, 3rem); }
+.lede p { font-size: clamp(1.15rem, 1.8vw, 1.375rem); line-height: 1.45; }
+.get { display: grid; gap: .8rem; justify-items: start; }
+.button { display: inline-block; padding: .95rem 1.6rem; border-radius: 14px; background: var(--main); color: var(--on-main); font-size: 1.2rem; font-weight: 700; text-decoration: none; transition: transform .12s; }
+.button:hover { transform: translate(-2px, -2px); }
+.button:active { transform: none; }
+.get small { font-size: 1rem; }
+
+/* The logo's stacked letters, on the app window. */
+.window { position: relative; margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+.window img { display: block; width: 100%; height: auto; border-radius: 14px;
+  box-shadow: 2px 2px 0 var(--edge), 4px 4px 0 var(--edge), 6px 6px 0 var(--edge), 8px 8px 0 var(--edge), 10px 10px 0 var(--edge), 12px 12px 0 var(--edge), 14px 14px 0 var(--edge), 16px 16px 0 var(--edge); transition: box-shadow .35s; }
+.themes { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 2.75rem; padding: 0; border: 0; }
+.themes legend { float: left; margin-inline-end: 1rem; padding: 0; }
+.themes label { position: relative; display: flex; align-items: center; gap: .55rem; padding: .45rem .9rem .45rem .5rem; border-radius: 999px; cursor: pointer; font-size: 1rem; }
+.themes input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.themes i { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); box-shadow: 0 0 0 1.5px var(--soft); }
+.themes label:hover { background: var(--card); }
+.themes label:has(:checked) { background: var(--main); color: var(--on-main); }
+.themes label:has(:focus-visible) { outline: 3px solid var(--main); outline-offset: 3px; }
+
+section { padding-block: clamp(4.5rem, 10vw, 8.5rem) 0; }
+.intro { max-width: 38rem; margin-top: 1.25rem; }
+
+/* Each moment beside the notice the app really shows for it. */
+.moments { display: grid; gap: clamp(2.75rem, 5vw, 4rem); margin-top: clamp(2.5rem, 5vw, 4rem); }
+.moment { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.25rem clamp(2rem, 5vw, 5rem); align-items: start; }
+.moment p { margin-top: .5rem; color: var(--soft); max-width: 30rem; }
+.notice { background: var(--card); border-radius: 16px 16px 0 0; padding: 1.1rem 1.25rem 1.25rem; font-size: 1.0625rem; line-height: 1.4; border-bottom: 5px solid var(--state, var(--main)); }
+.notice b { font-weight: 700; }
+.notice span { color: var(--soft); }
+.notice div { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+.notice div em { font-style: normal; font-weight: 600; font-size: .95rem; padding: .35rem .75rem; border-radius: 9px; background: color-mix(in srgb, var(--text) 10%, transparent); }
+.notice div em:last-child { background: var(--text); color: var(--bg); }
+.bad { --state: #ff5b3a; } .warn { --state: #f0a020; }
+
+.sides { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem clamp(2rem, 5vw, 5rem); align-items: center; }
+.sides img { width: 100%; max-width: 30rem; justify-self: end; height: auto; border-radius: 14px; display: block; }
+.sides ul { margin-top: 1.5rem; padding-inline-start: 1.15rem; display: grid; gap: .7rem; }
+.sides li::marker { color: var(--main); }
+
+.start { counter-reset: step; list-style: none; padding: 0; margin-top: clamp(2rem, 4vw, 3rem); display: grid; gap: 2rem; max-width: 46rem; }
+.start li { counter-increment: step; display: grid; grid-template-columns: 3.5rem 1fr; }
+.start li::before { content: counter(step); font-size: 2.75rem; font-weight: 800; line-height: .9; color: var(--main); }
+.start p { margin-top: .35rem; color: var(--soft); }
+.start + p { margin-top: 2.5rem; max-width: 46rem; }
+
+.facts { margin-top: clamp(2rem, 4vw, 3rem); display: grid; gap: 1.75rem; max-width: 52rem; }
+.facts div { display: grid; grid-template-columns: 13rem 1fr; gap: .25rem 2rem; }
+.facts dt { font-weight: 700; }
+.facts dd { color: var(--soft); }
+
+footer { margin-top: clamp(5rem, 11vw, 9rem); padding-block: 3rem 4rem; background: var(--main); color: var(--on-main); }
+footer .page { display: grid; grid-template-columns: minmax(0, 40rem) auto; justify-content: space-between; gap: 2rem; }
+footer p + p { margin-top: .75rem; }
+footer strong { display: block; font-size: 1.5rem; line-height: 1.2; margin-bottom: .75rem; }
+footer nav { display: grid; gap: .5rem; align-content: start; }
+footer :focus-visible { outline-color: var(--on-main); }
+
+@media (max-width: 52rem) {
+  .lede, .moment, .sides, footer .page { grid-template-columns: minmax(0, 1fr); }
+  .facts div { grid-template-columns: 1fr; }
+  .window img { box-shadow: 2px 2px 0 var(--edge), 4px 4px 0 var(--edge), 6px 6px 0 var(--edge), 8px 8px 0 var(--edge); }
+  .themes legend { float: none; width: 100%; margin-bottom: .6rem; }
+}
+@media (max-width: 30rem) { .top nav { gap: 1rem; } .brand span { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="page top">
+  <a class="brand" href="#top"><img src="img/logo.svg" alt="" width="52" height="52"><span>H3 Code</span></a>
+  <nav aria-label="Main"><a href="#install">Install</a><a href="#privacy">Privacy</a><a href="https://github.com/HILAYTRIVEDI/h3-code">GitHub</a></nav>
+</header>
+
+<main id="top">
+  <div class="page hero">
+    <h1>Your agents say they're done. H3&nbsp;Code&nbsp;checks.</h1>
+    <div class="lede">
+      <p>A Mac app that runs several coding agents side by side, tests their work when they finish, and stops them cleanly before your usage limit does.</p>
+      <div class="get">
+        <a class="button" href="https://github.com/HILAYTRIVEDI/h3-code/releases/latest">Download for Mac</a>
+        <small class="soft">Free, for Macs with an Apple chip and macOS 13 or later.<br>An unofficial fork of T3 Code.</small>
+      </div>
+    </div>
+    <figure class="window"><img id="shot" src="img/petrol.webp" width="1920" height="1200" alt="H3 Code with several sessions in one project. The open session shows a check that failed and a button that asks the agent to fix it."></figure>
+    <fieldset class="themes" id="themes">
+      <legend>Try a theme:</legend>
+      <label style="--a:#032b2d;--b:#f7df3e"><input type="radio" name="t" value="petrol" checked><i></i>Petrol</label>
+      <label style="--a:#000;--b:#ff5b3a"><input type="radio" name="t" value="pitch-black"><i></i>Pitch Black</label>
+      <label style="--a:#070d0e;--b:#8fd8ff"><input type="radio" name="t" value="ink"><i></i>Ink</label>
+      <label style="--a:#f4f6ee;--b:#0b5a57"><input type="radio" name="t" value="porcelain"><i></i>Porcelain</label>
+      <label style="--a:#fdf8d6;--b:#05282a"><input type="radio" name="t" value="lemon-paper"><i></i>Lemon Paper</label>
+      <label style="--a:#fff1ec;--b:#ff5b3a"><input type="radio" name="t" value="coral-paper"><i></i>Coral Paper</label>
+    </fieldset>
+  </div>
+
+  <section class="page" id="notices">
+    <h2>It speaks up when something needs you</h2>
+    <p class="intro soft">With five sessions running, you can't watch them all. These are the notices H3 Code shows above the message box, and when.</p>
+    <div class="moments">
+      <div class="moment">
+        <div><h3>The agent says it's finished, but the tests fail</h3><p>Pick the commands that prove the work, such as your tests or type check. H3 Code runs them after every finished turn that changed files.</p></div>
+        <div class="notice bad"><b>Not done yet: Tests failed</b><div><em>Show output</em><em>Run again</em><em>Ask agent to fix</em></div></div>
+      </div>
+      <div class="moment">
+        <div><h3>You're about to hit your usage limit</h3><p>The agent finishes its current step and lists what is left, so no file is half changed. The session goes on by itself after the reset.</p></div>
+        <div class="notice warn"><b>Paused before the 5-hour limit</b> <span>Continues by itself 4:00 pm</span><div><em>Don't continue</em><em>Continue now</em></div></div>
+      </div>
+      <div class="moment">
+        <div><h3>Two sessions change the same file</h3><p>You see it while it happens, in both sessions, not when you wonder where your change went.</p></div>
+        <div class="notice warn"><b>"Fix the login form" changed the same files</b> <span>auth.ts. One may have overwritten the other.</span><div><em>Open it</em></div></div>
+      </div>
+      <div class="moment">
+        <div><h3>A small question is about to use your biggest model</h3><p>A line under your message names a better fit. Your model stays unless you click. It works from your words on your Mac and uses no tokens.</p></div>
+        <div class="notice"><span>Small request. Haiku 5.5 can do it and uses less of your limit.</span><div><em>Use Haiku 5.5</em></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="sides">
+      <div>
+        <h2>Two accounts that never mix</h2>
+        <p class="intro soft">Many of us have a Claude account from work and one of our own. H3 Code keeps them apart.</p>
+        <ul>
+          <li>An orchestrator for each side sees every session there and plans with you. It asks before it starts, messages or stops one.</li>
+          <li>Agents suggest decisions worth remembering. You approve each one, and it stays on its own side.</li>
+          <li>When one account runs out, H3 Code waits. It never moves work to the other.</li>
+        </ul>
+      </div>
+      <img id="side" src="img/side-petrol.webp" width="536" height="600" alt="The orchestrator menu in the sidebar, with a choice between Work and Personal.">
+    </div>
+  </section>
+
+  <section class="page" id="install">
+    <h2>Install it in three steps</h2>
+    <ol class="start">
+      <li><div><h3>Set up an agent</h3><p>H3 Code runs the agents you already use, such as Claude Code or Codex, with your own login. It doesn't sell tokens.</p></div></li>
+      <li><div><h3>Drag H3 Code to Applications</h3><p><a href="https://github.com/HILAYTRIVEDI/h3-code/releases/latest">Download the app</a>, open the file and drag the icon across.</p></div></li>
+      <li><div><h3>Allow it the first time</h3><p>macOS blocks the first start, because the app isn't signed with a paid Apple developer account. Try to open it once, then go to System Settings, Privacy &amp; Security, and click Open Anyway.</p></div></li>
+    </ol>
+    <p class="soft">Then drop a project folder on the H3 Code icon in the Dock. There are no automatic updates: new versions appear on GitHub.</p>
+  </section>
+
+  <section class="page" id="privacy">
+    <h2>What leaves your Mac</h2>
+    <dl class="facts">
+      <div><dt>Usage data</dt><dd>None. The original app's usage events, error reports and trace uploads were removed from the code.</dd></div>
+      <div><dt>Your code and chats</dt><dd>They go only to the agent you chose, such as Claude, as they would in your terminal.</dd></div>
+      <div><dt>H3 Code's own requests</dt><dd>It looks up the newest versions of your agents and a public list of models.</dd></div>
+      <div><dt>The agents</dt><dd>Claude Code, Codex and others have telemetry of their own. H3 Code doesn't change those settings.</dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <div class="page">
+    <div>
+      <strong>An unofficial fork of T3 Code</strong>
+      <p>H3 Code is based on the open source code of T3 Code, which does most of the heavy lifting: sessions, worktrees, diffs and support for many agents. H3 Code is not made by, affiliated with or endorsed by T3 Tools, Inc.</p>
+      <p>Made by <a href="https://github.com/HILAYTRIVEDI">Hilay Trivedi</a>. MIT license.</p>
+    </div>
+    <nav aria-label="Footer"><a href="https://github.com/HILAYTRIVEDI/h3-code">Source code</a><a href="https://github.com/HILAYTRIVEDI/h3-code/releases">All versions</a><a href="https://github.com/pingdotgg/t3code">T3 Code</a></nav>
+  </div>
+</footer>
+<script>
+const root = document.documentElement, shot = document.getElementById("shot"), side = document.getElementById("side");
+document.getElementById("themes").addEventListener("change", ({ target }) => {
+  root.dataset.theme = target.value;
+  shot.src = `img/${target.value}.webp`;
+  side.src = `img/side-${target.value}.webp`;
+});
+</script>
+</body>
+</html>

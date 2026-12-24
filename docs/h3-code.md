@@ -1,6 +1,6 @@
 # Maintaining H3 Code
 
-H3 Code is a private fork of [T3 Code](https://github.com/pingdotgg/t3code) (MIT). Never push it to a public remote; the `upstream` remote has pushing disabled.
+H3 Code is an unofficial fork of [T3 Code](https://github.com/pingdotgg/t3code) (MIT). `origin` is this fork; the `upstream` remote is T3 Code and has pushing disabled.
 
 - **Branches:** `main` follows upstream unchanged. `h3-code` holds the fork.
 - **Everything the fork changed:** `git log --oneline main..h3-code` and `git diff --stat main...h3-code`.
@@ -52,6 +52,11 @@ T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR=true vp run dist:desktop:dmg:arm64
 ```
 
 The flag reuses a prebuilt helper, so Rust is not needed. Copy `~/Developer/h3code-toolchain/resource-monitor/t3-resource-monitor`, or the one from the matching official release (`t3-<version>-darwin-arm64.tar.gz`, check it against `SHA256SUMS`) into `native/resource-monitor/target/aarch64-apple-darwin/release/`. Take a newer one when `native/resource-monitor` changed. The app has no update feed; build and install it again to update.
+
+## Publish a version
+
+1. Build the app, then `gh release create h3-<version> <file.dmg> -R HILAYTRIVEDI/h3-code`.
+2. The website is the `site` folder. `git push origin $(git subtree split --prefix site h3-code):refs/heads/gh-pages --force` publishes it.
 
 ## Where the T3 name remains, and why
 

@@ -1,5 +1,7 @@
 # Security
 
+> **H3 Code is an unofficial fork.** Report problems in H3 Code privately through [this repository's Security tab](https://github.com/HILAYTRIVEDI/h3-code/security/advisories/new), not to T3 Tools. What follows is T3 Code's own policy; use it only for problems that also exist in the official app.
+
 Report vulnerabilities to [security@t3.codes](mailto:security@t3.codes). The
 [security policy](.github/SECURITY.md) covers disclosure and safe harbor.
 
