@@ -56,7 +56,7 @@ The flag reuses a prebuilt helper, so Rust is not needed. Copy `~/Developer/h3co
 ## Publish a version
 
 1. Build the app, then `gh release create h3-<version> <file.dmg> -R HILAYTRIVEDI/h3-code`.
-2. The website is the `site` folder. `git push origin $(git subtree split --prefix site h3-code):refs/heads/gh-pages --force` publishes it.
+2. The website is the `site` folder. Commit it, then `git push --force origin $(git commit-tree 'h3-code:site' -m Website):refs/heads/gh-pages` publishes it.
 
 ## Where the T3 name remains, and why
 
