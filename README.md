@@ -23,7 +23,7 @@ H3 Code is a Mac app that runs several coding agents side by side, with your own
 - **Proof before done.** Choose the commands that prove the work, such as tests. They run after each finished turn that changed files, and a failure can go back to the agent with one click.
 - **A clean stop before your usage limit.** The agent finishes its step, the session pauses, and it continues after the reset.
 - **A warning when two sessions change the same file.**
-- **A better model for the request.** A line above the composer controls can name a lighter or stronger Claude model. It uses no tokens, and your model stays unless you click.
+- **A better model for the request.** For every request, a line above the composer controls says whether your Claude model suits it, or which one suits it better. It uses no tokens, and your model stays unless you click.
 - **An orchestrator and a memory for each side.** Work and personal accounts stay apart. The orchestrator asks before it acts, and you approve every remembered decision.
 - **Usage by session, project and account.**
 - **Six themes**, and folders that open as projects when you drop them on the app icon.
