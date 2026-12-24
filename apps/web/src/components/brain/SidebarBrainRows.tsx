@@ -56,7 +56,7 @@ export function SidebarBrainRows() {
     void openOrchestrator(next).finally(() => setOpening(false));
   };
   return (
-    <div className="mb-2 flex flex-col" data-testid="sidebar-brain">
+    <div className="mb-2 flex flex-col not-pointer-fine:mt-5" data-testid="sidebar-brain">
       <div className="flex items-center gap-1">
         <button
           type="button"
