@@ -1,0 +1,2 @@
+Official T3 Code v0.1.17 (MIT), t3-0.1.17-darwin-arm64.tar.gz, sha256 602fd5e77515e30f04c9f1b08b7e2ea6f4a1cd8a32b4f375d0d669dd030f8cec.
+Reused instead of installing Rust. If native/resource-monitor changes upstream, take the file from the matching release.
