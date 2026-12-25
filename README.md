@@ -35,7 +35,7 @@ T3 Code runs the agents. These are the things H3 Code adds on top.
 | [Six themes](#six-themes)                                         | Three dark, three light                                          |
 | [No tracking](#no-tracking)                                       | The original's usage events and error reports are removed        |
 
-![Examples of the four notices: tests failed, paused before the usage limit, two sessions changed the same file, and a lighter model suits the request.](./docs/h3-images/notices.jpg)
+![Examples of the four notices: tests failed, paused before the usage limit, two sessions changed the same file, and a lighter model suits the request.](./docs/h3-images/four-notices.png)
 
 _The four notices, as drawn on the website. The screenshots above and below are from the app._
 
@@ -75,9 +75,15 @@ The Usage page can group by session, project or account, as well as by model and
 
 ### Six themes
 
-![The same session in all six themes: Petrol, Pitch Black, Ink, Porcelain, Lemon Paper and Coral Paper.](./docs/h3-images/themes.jpg)
+| ![H3 Code in the Petrol theme](./site/img/petrol.webp) | ![H3 Code in the Pitch Black theme](./site/img/pitch-black.webp) |
+| :---: | :---: |
+| **Petrol** | **Pitch Black** |
+| ![H3 Code in the Ink theme](./site/img/ink.webp) | ![H3 Code in the Porcelain theme](./site/img/porcelain.webp) |
+| **Ink** | **Porcelain** |
+| ![H3 Code in the Lemon Paper theme](./site/img/lemon-paper.webp) | ![H3 Code in the Coral Paper theme](./site/img/coral-paper.webp) |
+| **Lemon Paper** | **Coral Paper** |
 
-Top: Petrol, Pitch Black, Ink. Bottom: Porcelain, Lemon Paper, Coral Paper.
+Click a picture to see it full size.
 
 ### No tracking
 
